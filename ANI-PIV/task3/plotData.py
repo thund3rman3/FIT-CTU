@@ -77,7 +77,7 @@ def plot_training_comparison(
 
     ax1.set_title("Loss Curves Comparison", fontsize=13, fontweight="bold")
     ax1.set_xlabel("Epoch", fontsize=11)
-    ax1.set_ylabel("BCE", fontsize=11)
+    ax1.set_ylabel("Loss", fontsize=11)
     ax1.grid(True, linestyle="--", alpha=0.5)
     ax1.legend(fontsize=10)
 
@@ -260,7 +260,7 @@ def plot_siamese_results(
     ax1.set_title("Siamese Network Training Loss",
                   fontsize=13, fontweight="bold")
     ax1.set_xlabel("Epoch", fontsize=11)
-    ax1.set_ylabel("Contrastive Loss", fontsize=11)
+    ax1.set_ylabel("Loss", fontsize=11)
     ax1.grid(True, linestyle="--", alpha=0.5)
     ax1.legend(fontsize=11)
 

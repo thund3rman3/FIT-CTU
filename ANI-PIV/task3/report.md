@@ -1,165 +1,161 @@
-# Úkol 3: Klasifikace (Originál vs. Inpainted), Interpretovatelnost (XAI) a Siamské sítě
+# Úkol 3: Klasifikace bbuněk pomocí CNN
 
-## 1. Příprava datasetu a inpainting
+Řešení je implementováno v notebooku `task3.ipynb`, který sjednocuje čtyři hlavní fáze rozdělené do samostatných modulů:
+1. **Příprava dat a syntéza defektů (utils3.py):** Rozdělení datasetu a generování párových snímků, rozmazání pomocí inpaintingu.
+2. **Binární klasifikace (CNN.py):** Trénování a porovnání vlastní konvoluční sítě (`CustomCNN`) a předtrénované architektury `ResNet18` (ve variantě *frozen* i *fine-tuned*).
+3. **Interpretovatelnost modelů (xai.py):** Vizuální ověření rozhodovacího procesu sítí pomocí metod XAI z knihovny Captum.
+4. **Metrické učení (SiameseCNN.py):** Učení příznakových reprezentací (embeddingů) pomocí Siamských sítí s funkcemi ContrastiveLoss a TripletLoss.
 
-Cílem první části bylo vytvořit z dostupných mikroskopických snímků řasinek vyvážený dataset pro binární klasifikaci do dvou tříd:
-- **Třída 0 (Original):** Původní snímky řasinek s přirozenou strukturou periferních mikrotubulových dubletů a centrálního páru.
-- **Třída 1 (Inpainted):** Modifikované snímky vzniklé odstraněním (vyretušováním) mikrotubulů pomocí inpaintingu.
+## 1. Příprava dat a syntetický inpainting
 
-### 1.1 Metodika inpaintingu (OpenCV Telea)
-Pro inpainting mikrotubulů byly využity bodové masky z `Data/masks_pts/`. Bodové anotace byly mírně dilatovány eliptickým strukturním elementem ($3 \times 3$ px), aby plně pokryly oblast mikrotubulů i s jejich bezprostředním okolím. Následně byl aplikován inpaintingový algoritmus Alexandru Telea (`cv2.inpaint` s poloměrem $r = 3$ px, `cv2.INPAINT_TELEA`). 
+Cílem první části bylo vytvořit z dostupných snímků buněk dataset pro binární klasifikaci do dvou tříd:
+- **Třída 0 (Original):** Původní snímky buněk s přirozenou strukturou periferních mikrotubulových dubletů a centrálního páru.
+- **Třída 1 (Inpainted):** Modifikované snímky vzniklé odstraněním mikrotubulů pomocí inpaintingu.
 
-Tento algoritmus rekonstruuje chybějící oblast pomocí řešení parciálních diferenciálních rovnic šířením gradientu a izofot z okolí, čímž vzniká realisticky vyhlazená textura bez ostrých přechodů.
+### Postup a parametry
+* **Rozdělení datasetu:** Celkem **314 unikátních snímků buněk** bylo rozděleno v poměru **70 : 15 : 15** na:
+  * **220 trénovacích** buněk,
+  * **47 validačních** buněk,
+  * **47 testovacích** buněk.
+* **Rozlišení a dávkování:** Všechny snímky jsou škálovány na $\text{256} \times \text{256}$ px a zpracovávány v dávkách batch_size=8.
+- **Normalizace:** 
+   - Hodnoty pixelů jsou převedeny do plovoucí řádové čárky $[0.0, 1.0]$ a standardizovány pomocí průměrů a 
+   - směrodatných odchylek ImageNetu ($\mu = [0.485, 0.456, 0.406]$, $\sigma = [0.229, 0.224, 0.225]$).
+- **Trénovací augmentace:** 
+   - Náhodné horizontální překlopení ($p = 0.5$) a 
+   - náhodné vertikální překlopení ($p = 0.5$).
+* **Inpainting:** Z každé zdravé buňky je vytvořen její synteticky poškozený protějšek:
+  1. Ze segmentační masky mikrotubulů se náhodně vybere 4 až 9 komponent.
+  2. Vybrané masky se morfologicky dilatují (maximálně do násobku 2.5), aby překryly i membránu tubulu.
+  3. Oblast je retušována algoritmem `cv2.INPAINT_TELEA` s poloměrem 3.0.
+
 
 ![](/IMGS3/dataset_samples.png)
 
-*Obrázek 1: Ukázka zpracování datasetu – zleva doprava: originální řasinka, bodová maska mikrotubulů, inpaintovaný snímek (odstraněné tubuly) a absolutní diferenční mapa ilustrující modifikovanou oblast.*
-
-### 1.2 Rozdělení datasetu (Train / Validation Split)
-Dataset obsahuje celkem **352 unikátních buněk**. Pro trénování a evaluaci bylo klíčové provést rozdělení na **úrovni buněk** (cell ID) v poměru **80 : 20**:
-- **Trénovací sada:** 281 buněk $\rightarrow$ **562 snímků** (281 originálních + 281 inpaintovaných)
-- **Validační sada:** 71 buněk $\rightarrow$ **142 snímků** (71 originálních + 71 inpaintovaných)
-
-> [!IMPORTANT]
-> Rozdělení podle ID buněk zajišťuje, že se originál i jeho inpaintovaná varianta vždy nacházejí ve stejném splitu. Tím je striktně eliminován únik informací (data leakage) mezi tréninkovou a validační sadou a modely jsou vyhodnocovány výhradně na neviděných buňkách.
-
-### 1.3 Předzpracování a augmentace
-- **Rozměry a formát:** Snímky jsou přeškálovány na jednotné rozlišení $128 \times 128$ px a převedeny na 3-kanálový formát RGB pro kompatibilitu s páteřní sítí ResNet18.
-- **Normalizace:** Hodnoty pixelů jsou převedeny do plovoucí řádové čárky $[0.0, 1.0]$ a standardizovány pomocí průměrů a směrodatných odchylek ImageNetu ($\mu = [0.485, 0.456, 0.406]$, $\sigma = [0.229, 0.224, 0.225]$).
-- **Trénovací augmentace:** Náhodné horizontální překlopení ($p = 0.5$) a náhodné vertikální překlopení ($p = 0.5$).
+_Obrázek 1: Ukázka zpracování datasetu – zleva doprava: originální buňka, bodová maska mikrotubulů, inpaintovaný snímek._
 
 ---
 
-## 2. Klasifikace: Vlastní CNN vs. Předtrénovaný ResNet18
+## 2. Klasifikační modely a analýza výsledků
 
 Byla provedena komparativní analýza dvou odlišných přístupů:
 1. Návrh vlastní konvoluční sítě od nuly (Custom CNN).
 2. Přenos učení (Transfer Learning) s využitím modelu ResNet18 předtrénovaného na datasetu ImageNet.
 
-### 2.1 Architektura vlastní CNN
-Vlastní architektura byla navržena s důrazem na hierarchickou extrakci příznaků:
-- **4 konvoluční bloky:**
-  - Blok 1: $\text{Conv2D}(3 \rightarrow 32, 3 \times 3, \text{pad}=1) \rightarrow \text{BatchNorm2D} \rightarrow \text{ReLU} \rightarrow \text{MaxPool2D}(2)$ ($128 \rightarrow 64$)
-  - Blok 2: $\text{Conv2D}(32 \rightarrow 64, 3 \times 3, \text{pad}=1) \rightarrow \text{BatchNorm2D} \rightarrow \text{ReLU} \rightarrow \text{MaxPool2D}(2)$ ($64 \rightarrow 32$)
-  - Blok 3: $\text{Conv2D}(64 \rightarrow 128, 3 \times 3, \text{pad}=1) \rightarrow \text{BatchNorm2D} \rightarrow \text{ReLU} \rightarrow \text{MaxPool2D}(2)$ ($32 \rightarrow 16$)
-  - Blok 4: $\text{Conv2D}(128 \rightarrow 256, 3 \times 3, \text{pad}=1) \rightarrow \text{BatchNorm2D} \rightarrow \text{ReLU} \rightarrow \text{AdaptiveAvgPool2D}(1 \times 1)$
-- **Klasifikační hlava:**
-  - $\text{Flatten} \rightarrow \text{Dropout}(0.3) \rightarrow \text{Linear}(256 \rightarrow 128) \rightarrow \text{ReLU} \rightarrow \text{Dropout}(0.3) \rightarrow \text{Linear}(128 \rightarrow 2)$
-- **Trénovací parametry:** Optimalizátor Adam, learning rate $\eta = 10^{-3}$, weight decay $10^{-4}$, velikost dávky 32, 10 epoch.
+### Přehled architektur
+1. **CustomCNN:**
+   * Architektura složená ze 4 konvolučních bloků DoubleConv s postupným nárůstem kanálů ($32 \rightarrow 64 \rightarrow 128 \rightarrow 256$) a dropout=0.2.
+   * Trénována po dobu **15 epoch** s optimalizátorem Adam a rychlostí učení lr=1e-4.
+2. **ResNet18 (Fine-tuned):**
+   * Předtrénovaná páteřní síť ResNet18, u které byly odemčeny váhy pro doladění snímků.
+   * Trénována **6 epoch** s nižší rychlostí učení lr=1e-4
+3. **ResNet18 (Frozen):**
+   * Konvoluční extraktor příznaků zůstal zmrazen (váhy z ImageNetu), trénovala se pouze poslední vrstva.
+   * Trénována **10 epoch** s vyšší rychlostí učení lr=1e-3, protože se optimalizuje pouze malý počet parametrů v poslední vrstvě.
 
-### 2.2 Architektura ResNet18 (Transfer Learning)
-Předtrénovaný ResNet18 disponuje reziduálními bloky se skip connections. Poslední plně propojená vrstva (původně 1000 tříd) byla nahrazena novou klasifikační hlavou:
-$$\text{fc} = \text{Sequential}(\text{Dropout}(0.2), \text{Linear}(512 \rightarrow 2))$$
-Model byl jemně doladěn (fine-tuning) s nižším learning rate $\eta = 10^{-4}$ pro zachování stability vah naučených na ImageNetu.
+### Naměřené výsledky na testovací sadě
 
-### 2.3 Srovnání průběhu trénování
+| Model | Epochy | Learning Rate | Accuracy | Precision | Recall | F1-Score |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **CustomCNN** | 15 | $10^{-4}$ | **1.0000** | **1.0000** | **1.0000** | **1.0000** |
+| **ResNet18 (fine-tuned)** | 6 | $10^{-4}$ | **1.0000** | **1.0000** | **1.0000** | **1.0000** |
+| **ResNet18 (frozen)** | 10 | $10^{-3}$ | **0.9787** | **1.0000** | **0.9574** | **0.9783** |
+
+### Interpretace výsledků
+* **CustomCNN a ResNet18 (fine-tuned)** dosáhly 100% úspěšnosti na testovací sadě. Fine-tuned `ResNet18` konvergoval výrazně rychleji (stačilo 6 epoch oproti 15 u `CustomCNN`), protože využil již naučené detektory hran a textur.
+
+
+* **ResNet18 (frozen)** dosáhl přesnosti **97,87 %** (`Precision = 1.0000`, `Recall = 0.9574`). Nižší *Recall* znamená, že síť několik poškozených (inpaintovaných) buněk chybně označila jako zdravé (FN případy).
 
 ![](/IMGS3/models_comparisonFreeze.png)
-![](/IMGS3/models_comparisonFine.png)
+*Obrázek 2: Trénink modelů ukončený v epoše při accuracy=1*
 
-### 2.4 Kvantitativní vyhodnocení a matice záměn
-
-Na validační sadě (142 snímků – 71 originálních a 71 inpaintovaných) bylo dosaženo následujících výsledků:
-
-| Model | Val Loss | Accuracy | Precision | Recall | F1-Score |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Vlastní CNN (Custom)** | ~0.20 - 0.31 | **88.73 %** | **88.00 %** | **89.74 %** | **0.8870** |
-| **Předtrénovaný ResNet18** | **0.0258** | **99.30 %** | **100.00 %** | **98.59 %** | **0.9929** |
 
 ![](/IMGS3/confusion_matrices.png)
 
 *Obrázek 3: Matice záměn obou modelů na nezávislé validační sadě.*
 
-#### Diskuse výsledků klasifikace:
-- **ResNet18** vykazuje mimořádnou rozlišovací schopnost. Během pouhých 4 epoch konverguje k validační přesnosti **99.30 %** (pouze jediný chybně klasifikovaný vzorek ze 142). Schopnost detekovat jemné nepravidelnosti po inpaintingu pramení z bohatých nízkých a středních příznaků naučených na rozsáhlém datasetu ImageNet.
-- **Vlastní CNN** dosahuje stabilní přesnosti **~89 %**. Vzhledem k trénování od nuly na relativně malé datové sadě (562 vzorků) se jedná o velmi dobrý výsledek. Využití BatchNorm a Dropoutu (0.3) úspěšně zamezilo závažnému přetrénování.
 
----
+## 4. Interpretovatelnost modelů – XAI
 
-## 3. Interpretovatelnost modelu (XAI - Explainable AI)
+### Cíl a použité metody
+Vysoká přesnost klasifikátorů nezaručuje, že se model rozhoduje na základě chybějících mikrotubulů a nikoliv na základě okrajového šumu. Pomocí knihovny **Captum** byly na prvních 4 validačních vzorcích vyhodnoceny 4 metody:
 
-Pro hloubkovou analýzu rozhodovacího mechanismu klasifikačních modelů byly implementovány a porovnány tři komplementární atribuční metody:
-1. **Grad-CAM (Gradient-weighted Class Activation Mapping):** Hrubá lokalizační metoda, která váží příznakové mapy poslední konvoluční vrstvy (`layer4` u ResNetu a 4. konvoluční blok u vlastní CNN) pomocí globálně průměrovaných gradientů cílové třídy. Následná aplikace ReLU propouští pouze příznaky s pozitivním vlivem na skóre.
-2. **Vanilla Saliency Maps:** Měří lokální citlivost modelu jako absolutní hodnotu gradientu predikované třídy vzhledem ke vstupním pixelům: $S(x) = \max_c |\partial y_{\text{target}} / \partial x_c|$.
-3. **Integrated Gradients:** Axiomaticky podložená metoda počítající integrál gradientů podél přímé linie spojující nulový referenční obraz (baseline $x_0$) a vstupní vzorek $x$:
-   $$\text{IG}_i(x) = (x_i - x_{0,i}) \times \int_{0}^1 \frac{\partial F(x_0 + \alpha(x - x_0))}{\partial x_i} d\alpha$$
-   V implementaci byl integrál aproximován Riemannovým součtem o 25 krocích.
+* **GradCAM:** Hrubá lokalizace aktivací v poslední konvoluční vrstvě.
+* **GuidedGradCam:** Kombinace Grad-CAM a řízené zpětné propagace pro jemnější rozlišení hran.
+* **Saliency:** Gradient výstupu vůči vstupním pixelům.
+* **IntegratedGradients:** Stabilnější atribuce integrující gradienty podél cesty od nulového vstupu k reálnému obrazu.
 
-### 3.1 Výsledky interpretace pro ResNet18
+### Pro ResNet18 frozen
+- **GradCAM** zvýrazňuje správně oblast inpaintovaných mikrotubulů, jinak sleduje celou buňku
+- **Integrated Gradients** zvýrazňuje jednotlivé mikrotubuly a inpaintované nejsou identifikované a někdy černé a zašuměné
+- Z ostatních metod je spíše patrný šum než jakákoliv informace
 
 ![](/IMGS3/xai_samples_resnetFreeze.png)
-![](/IMGS3/xai_samples_resnetFine.png)
+*Obrázek 4.1: XAI analýza pro Frozen ResNet18*
 
-### 3.2 Výsledky interpretace pro vlastní CNN
+### Pro ResNet18 fine-tuned
+- stejné jako frozen
+- Jen pro **Guided GradCAM** se tvoří výrazné struktury v místech inpaintovaných mikrotubulů, jinde nevýrazný šum
+
+![](/IMGS3/xai_samples_resnetFine.png)
+*Obrázek 4.2: XAI analýza pro fine-tuned ResNet18*
+
+### Pro custom CNN
+- **GradCAM, Guided GradCAM, Saliency** ukazuje, že byl důležitý kontrast hran. Pro originály síť sledovala obrys všech tubulů, zatímco u upravených sledovala pouze obrysy inpaintovaných tubulů.
+- **Integrated Gradients** - není jasný výsledek
 
 ![](/IMGS3/xai_samples_custom.png)
 
-*Obrázek 5: XAI analýza pro vlastní konvoluční síť.*
+*Obrázek 4.3: XAI analýza pro vlastní konvoluční síť.*
 
-### 3.3 Diskuse zaměření modelů (Focus Areas):
-- **Originální řasinky (Original):**
-  - Modely se primárně zaměřují na **vnitřní mikrotubuly** (centrální pár a uspořádání periferních dubletů).
-  - V mapách Grad-CAM vidíme koncentraci vysoké aktivity uprostřed axonemy.
-  - Saliency a Integrated Gradients přesně kopírují kruhové hrany mikrotubulů, což potvrzuje, že síť správně vnímá přítomnost tubulárních struktur jako klíčový důkaz pro třídu *Original*.
-- **Inpaintované řasinky (Inpainted):**
-  - Pozornost sítě se přesouvá přímo do **míst odstraněných mikrotubulů**.
-  - Heatmapy Grad-CAM a Integrated Gradients přesně korelují s ground-truth rozdílovou mapou (sloupec 2).
-  - Síť detekuje ztrátu lokální vysokofrekvenční textury, kterou algoritmus Telea nahradil hladkým izotropním přechodem. Model se tak nechová jako "black box", ale činí rozhodnutí na základě skutečných stop po inpaintingu.
+### Pozorování
+Vizualizace potvrdily, že u poškozených snímků se nejvyšší aktivace  soustředí přímo do míst uvnitř buňky, kde byly mikrotubuly odstraněny inpaintingem. Zatímco `Saliency` mapy jsou výrazně zašuměné, `GradCAM` a `IntegratedGradients` poskytují čistou a interpretovatelnou lokalizaci defektu.
 
 ---
 
-## 4. Siamské sítě pro měření podobnosti (Image Similarity)
+## 5. Učení pomocí Siamských sítí
 
-### 4.1 Princip a architektura
-Místo přímého zařazení do tříd byla navržena **Siamská síť** (dvě větve se sdílenými vahami), která transformuje snímky do $64$-dimenzionálního embeddingového prostoru:
-- **Enkodér:** 3 konvoluční bloky (Conv-BN-ReLU-MaxPool) s postupným růstem kanálů $32 \rightarrow 64 \rightarrow 128$.
-- **Projekční hlava:** $\text{Linear}(512 \rightarrow 128) \rightarrow \text{ReLU} \rightarrow \text{Linear}(128 \rightarrow 64)$.
-- **L2 normalizace:** Výstupní embedding $z = f_\theta(x)$ je promítnut na jednotkovou hypersféru ($\|z\|_2 = 1$).
+### Cíl a architektura
+Na rozdíl od klasifikace, která přiřazuje pevnou třídu, je cílem Siamské sítě namapovat snímky do vektorového prostoru (embedding_dim=16) tak, aby snímky stejného stavu (zdravý–zdravý nebo poškozený–poškozený) měly malou vzájemnou vzdálenost a snímky opačného stavu velkou vzdálenost.
 
-### 4.2 Tvorba párů a Contrastive Loss
-Byl vygenerován balancovaný dataset párů:
-- **Pozitivní páry ($y = 1.0$):** Snímky ze stejné třídy (50 % originál-originál, 50 % inpaint-inpaint).
-- **Negativní páry ($y = 0.0$):** Snímky z různých tříd (originál-inpaint).
-- **Počet párů:** 1 000 trénovacích párů a 300 validačních párů.
+* **Architektura Siamese Network:** Sdílená konvoluční páteř s aktivacemi LeakyReLU(0.1) (zabraňující problému *dying ReLU* u záporných hodnot) a závěrečnou **L2 normalizací** výstupního vektoru, která promítá všechny embeddingy na jednotkovou hypersféru.
+* **Dataset a trénování:** Vygenerováno **1 000 trénovacích** a **300 validačních** párů/tripletů. Trénování běželo **10 epoch** s lr=1e-4.
 
-Optimalizace probíhala pomocí **Contrastive Loss** s marginem $m = 1.0$:
-$$\mathcal{L}(z_1, z_2, y) = \frac{1}{2} \left[ y \cdot D^2 + (1 - y) \cdot \max(0, m - D)^2 \right]$$
-kde $D = \|z_1 - z_2\|_2$ je euklidovská vzdálenost embeddingů. Pro podobné vzorky ($y = 1$) funkce minimalizuje vzdálenost $D^2$, pro odlišné vzorky ($y = 0$) penalizuje vzdálenosti menší než $m$.
 
-### 4.3 Křivka trénování a separace vzdáleností
 
-![](/IMGS3/siamese_results.png)
+### Porovnání ztrátových funkcí a výsledky
+1. **ContrastiveLoss (margin=1.5):**
+   * Pracuje s dvojicemi snímků a penalizuje podobné páry, pokud je jejich vzdálenost větší než 0, a odlišné páry, pokud je jejich vzdálenost menší než práh margin=1.5.
+   * **Výsledek:** Model konvergoval velmi stabilně a od **6. epochy** dosahoval na validační sadě **100% přesnosti**.
 
-*Obrázek 6: Průběh trénování siamské sítě (vlevo) a distribuce euklidovských vzdáleností pro pozitivní a negativní validační páry (vpravo).*
+   ![](/IMGS3/siamese_results.png)
 
-- Pozitivní páry dosahují nízkých vzdáleností ($D \approx 0.15 - 0.40$).
-- Negativní páry jsou úspěšně vytlačeny k marginu a přesahují jej ($D \approx 0.90 - 1.30$).
-- Při rozhodovacím prahu $\tau = 0.5$ dosahuje siamská síť vysoké přesnosti rozlišení shody/neshody tříd.
+   *Obrázek 5: Průběh trénování siamské sítě (vlevo) a distribuce euklidovských vzdáleností pro pozitivní a negativní validační páry (vpravo).*
 
-### 4.4 2D projekce embeddingového prostoru (PCA)
+   #### Ukázky vyhodnocení ContrastiveLoss
 
-Pro ověření struktury naučeného 64D embeddingového prostoru byla provedena redukce dimenzionality pomocí metody hlavních komponent (PCA) na nezávislých validačních vzorcích:
+   ![](/IMGS3/siamese_embedding_pca.png)
 
-![](/IMGS3/siamese_embedding_pca.png)
+   *Obrázek 6: 2D PCA projekce naučeného embeddingového prostoru Siamské sítě. Modré body představují originální buňky, oranžové body reprezentují inpaintované buňky.*
 
-*Obrázek 7: 2D PCA projekce naučeného embeddingového prostoru Siamské sítě. Modré body představují originální řasinky, oranžové body reprezentují inpaintované řasinky.*
+   ![](/IMGS3/siamese_pairs_examples.png)
 
-V projekci je patrné vytvoření dvou zřetelných, separovaných klastrů odpovídajících oběma třídám. To dokazuje, že kontrastivní učení efektivně uspořádalo reprezentace snímků bez nutnosti klasifikační vrstvy.
+   *Obrázek 7: Vizualizace predikcí Siamské sítě na validačních párech – skutečná relace, odhadnutá vzdálenost v prostoru embeddingů a klasifikace shody.*
 
-### 4.5 Ukázky vyhodnocení konkrétních párů
+2. **TripletLoss (margin=0.5):**
+   * Pracuje s trojicemi *(Anchor, Positive, Negative)* a vynucuje, aby vzdálenost k pozitivnímu vzorku byla alespoň o margin=0.5 menší než k negativnímu.
+   * **Výsledek:** Model dosáhl validační přesnosti 1.0
 
-![](/IMGS3/siamese_pairs_examples.png)
+   #### Ukázky vyhodnocení TripletLoss
 
-*Obrázek 8: Vizualizace predikcí Siamské sítě na validačních párech – skutečná relace, odhadnutá vzdálenost v prostoru embeddingů a klasifikace shody.*
+   ![](../IMGS3/siamese_triplet_results.png)
 
----
+   *Obrázek 8: Průběh trénování siamské sítě (vlevo) a distribuce euklidovských vzdáleností pro pozitivní a negativní validační páry (vpravo).*
 
-## 5. Závěr a shrnutí
+   ![](../IMGS3/siamese_triplet_pca.png)
 
-V rámci úlohy 3 byly úspěšně vyřešeny všechny stanovené body:
-1. **Dataset a inpainting:** Byl připraven vyvážený dataset 704 vzorků z 352 buněk s bezpečným cell-level splitem eliminujícím data leakage.
-2. **Klasifikace:**
-   - Vlastní CNN dosáhla solidní přesnosti **~88.7 %**.
-   - Předtrénovaný model ResNet18 dosáhl špičkové přesnosti **99.30 %** a F1-skóre **0.993**.
-3. **Interpretovatelnost (XAI):** Atribuční mapy (Grad-CAM, Saliency, Integrated Gradients) jednoznačně prokázaly, že se modely při klasifikaci řídí anatomickými strukturami mikrotubulů u originálů a oblastmi lokálního vyhlazení u inpaintovaných buněk.
-4. **Siamské sítě:** Pomocí Contrastive Loss byl natrénován model pro měření podobnosti, který dosáhl výborné separace v embeddingovém prostoru, což bylo vizuálně potvrzeno 2D projekcí PCA i histogramy vzdáleností.
+   *Obrázek 9: 2D PCA projekce naučeného embeddingového prostoru Siamské sítě. Modré body představují originální buňky, oranžové body reprezentují inpaintované buňky.*
+
+
+
