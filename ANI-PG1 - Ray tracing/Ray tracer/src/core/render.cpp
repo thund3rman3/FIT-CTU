@@ -11,7 +11,7 @@ float* cRenderer::render(){
 
                 ++logger._cntPrim;
                 vec3 I = traceRay(ray, 0, true);
-                I = postProcessPixel(I);
+                //I = postProcessPixel(I);
                 uint32_t idx = 3 * (y * cfg.WIDTH + x);
                 _image[idx] = I.x;
                 _image[idx+1] = I.y;
