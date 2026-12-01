@@ -1,4 +1,4 @@
-CXX      = g++
+CXX      = g++-14
 LD       = g++
 
 # Tvoje požadované flagy včetně -O2 pro obrovské zrychlení Ray Traceru

@@ -10,6 +10,7 @@
 
 #include "../math/vec3.h"
 #include "TBIG.h"
+#include "btf.h"
 #include "TBRDF.h"
 #include "texture.h"
 
@@ -19,7 +20,7 @@ struct sMaterial {
   // BRDF measured data for complex materials
   std::shared_ptr<const BRDF> _brdf;
   // BTF mesured data for textured complex materials
-  std::shared_ptr<const TBIG> _btf;
+  std::shared_ptr<const cBtf> _btf;
 
   // vec3 ambient; // Ia - Ignored in this implementation
   vec3 _diffuse;        // r_d
@@ -38,6 +39,7 @@ struct sMaterial {
       : _albedoTex(nullptr),
         _normalTex(nullptr),
         _brdf(),
+        _btf(),
         _diffuse(diffuse),
         _specular(specular),
         _transmittance(transmittance),

@@ -29,7 +29,9 @@ class cBtf {
 public:
   /// Throws std::runtime_error when the file has no angles or the images do not
   /// form a view x light grid.
-  explicit cBtf(std::shared_ptr<const TBIG> big);
+  cBtf() = default;
+
+  explicit cBtf(TBIG big);
 
   /// Reflectance value for texture coordinates and local directions (black
   /// below the horizon).
@@ -63,13 +65,15 @@ public:
   [[nodiscard]] int lightCount() const noexcept {
     return static_cast<int>(_lights.size());
   }
-  [[nodiscard]] const TBIG &data() const noexcept { return *_big; }
+  [[nodiscard]] const TBIG &data() const noexcept { return _big; }
+
+  [[nodiscard]] bool isLoaded() const noexcept { return !_imageOf.empty(); }
 
 private:
   [[nodiscard]] static int nearest(const std::vector<vec3> &dirs, float x,
                                    float y, float z) noexcept;
 
-  std::shared_ptr<const TBIG> _big;
+  const TBIG& _big;
   std::vector<vec3> _views;
   std::vector<vec3> _lights;
   std::vector<int>

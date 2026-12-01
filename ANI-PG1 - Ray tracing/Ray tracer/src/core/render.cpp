@@ -1,4 +1,7 @@
 #include "render.h"
+#include "../scene/btf.h"
+#include "../scene/TBIG.h"
+#include "../scene/TBRDF.h"
 
 float *cRenderer::render() {
   if (cfg.GGX) {
@@ -135,20 +138,23 @@ vec3 cRenderer::castShadowRaysEvalBRDF(const sTriangleLight &litTri,
 
   vec3 color;
   if (!inShadow) {
+    const auto& mat = _loader->_sceneMaterials[hitMat];
+    const bool hasBrdf = mat._brdf && mat._brdf->isLoaded();
+    const bool hasBtf  = static_cast<bool>(mat._btf);
+
     vec3 brdfVal;
-    std::shared_ptr<const BRDF> brdf = _loader->_sceneMaterials[hitMat]._brdf;
-    std::shared_ptr<const TBIG> btf = _loader->_sceneMaterials[hitMat]._btf;
 
-    if (brdf->isLoaded()) {
-      vec3 t = (tangent - n * dot(n, tangent)).normalize();
-      vec3 b = cross(n, t).normalize();
+    if (hasBrdf || hasBtf) {
+        const vec3 t = (tangent - n * dot(n, tangent)).normalize();
+        const vec3 b = cross(n, t).normalize();
 
-      vec3 viewDirLocal = toLocal(v, t, b, n).normalize();
-      vec3 lightDirLocal = toLocal(dirNormalizedPL, t, b, n).normalize();
+        const vec3 viewLocal  = toLocal(v, t, b, n).normalize();
+        const vec3 lightLocal = toLocal(dirNormalizedPL, t, b, n).normalize();
 
-      brdfVal = brdf->lookupBrdfVal(lightDirLocal, viewDirLocal);
-    } else if (btf->isLoaded()) {
-
+        if (hasBrdf)
+            brdfVal = mat._brdf->lookupBrdfVal(lightLocal, viewLocal);      
+        else
+            brdfVal = mat._btf->lookup(uv.x, uv.y, lightLocal, viewLocal); 
     } else {
       vec3 r_d = _loader->_sceneMaterials[hitMat]._diffuse;
       std::shared_ptr<const cTexture> albedoTex =

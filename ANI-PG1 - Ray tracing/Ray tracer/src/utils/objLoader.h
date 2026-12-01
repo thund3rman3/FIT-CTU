@@ -13,7 +13,6 @@
 #include <vector>
 
 #include "../../external/tiny_obj_loader.h"
-#include "../scene/TBIG.h"
 #include "../scene/material.h"
 #include "../scene/texture.h"
 

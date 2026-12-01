@@ -163,7 +163,7 @@ vec3 TBIG::get_pixel(int tile, int y, int x, int which) const noexcept {
     return vec3(0.0f);
 
   vec3 rgb;
-  for (std::size_t c = 0; c < channels; ++c) {
+  for (int c = 0; c < static_cast<int>(channels); ++c) {
     if (elem == 2) {
       std::uint16_t h;
       std::memcpy(&h, raw.data() + c * 2, 2);

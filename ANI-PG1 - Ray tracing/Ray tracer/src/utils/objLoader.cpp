@@ -1,6 +1,10 @@
 #include "objLoader.h"
 
 #include <filesystem>
+#include "../scene/btf.h"
+#include "../scene/TBIG.h"
+#include "../scene/TBRDF.h"
+
 
 sObjLoader::sObjLoader() {
   tinyobj::ObjReaderConfig reader_config;
@@ -221,7 +225,7 @@ void sObjLoader::readMaterials(
   TCache<cTexture> albedoCache;
   TCache<cTexture> normalCache;
   TCache<BRDF> brdfCache;
-  TCache<TBIG> btfCache;
+  TCache<cBtf> btfCache;
 
   for (const auto &m : materials) {
     sMaterial &mat = _sceneMaterials.emplace_back(
@@ -238,12 +242,11 @@ void sObjLoader::readMaterials(
         });
       } else if (path.ends_with(".big")) {
         mat._btf = getDataFromCache(btfCache, path, [&path] {
-          std::shared_ptr<const TBIG> btf =
-              std::make_shared<const TBIG>(path, true, -1);
-          if (btf->isLoaded()) {
-            btf->report();
+          TBIG big(path, true, -1);
+          if (big.isLoaded()) {
+            big.report();
           }
-          return btf;
+          return std::make_shared<const cBtf>(std::move(big));
         });
       } else {
         mat._albedoTex = getDataFromCache(albedoCache, path, [&path] {
