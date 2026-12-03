@@ -110,7 +110,7 @@ public:
     }
 
     float PDF(const Vec3f &origin, const Vec3f &lightPoint) const override {
-        return 1.0f;
+        return 0.0f;
     }
 
     Vec3f Evaluate(const Vec3f &dirFromLight) const override {
