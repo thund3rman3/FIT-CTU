@@ -111,6 +111,32 @@ public:
         return estimatedRadiance;
     }
 
+    // radiance incident at “x - surfacePoint” from the direction “omegaInAtX”
+    // (“omegaInAtX” is pointing *away* from “x”)
+    Vec3f estimateLin(const Vec3f& omegaInAtX, const Ray& ray) {
+        Vec3f throughput(1.0f);
+        Vec3f accum(0.0f);
+        Vec3f surfacePoint(0.0f);
+        while (true) // biased - solve only first “maxLength” terms of Neumann series
+        {
+            const auto hit = mScene.FindClosestIntersection(ray);
+            if (!hit.has_value()) // ray leaves the scene – it “hits” the background
+                return accum + throughput * mScene.GetBackground()->Evaluate(-omegaInAtX);
+
+            surfacePoint = ray.origin + ray.direction * hit->distance;
+            omegaOut = -omegaInAtX; // omegaOut at hit.pos
+            if (hit->lightID >= 0) // ray happened to directly hit a light source
+                accum += throughput * getLe(hit.pos, omegaOut); // “pick up” emission
+
+            // now estimate the reflected radiance
+            [omegaIn, pdfIn] = generateRandomDir(hit); // omegaIn at hit.pos
+            throughput *= 1/pdfIn * brdf(hit.pos, omegaIn, omegaOut) * dot(hit.n, omegaIn);
+            hitPoint = hitPos; // “recursion”
+            omegaInAtX = omegaIn; // “recursion”
+        }
+        return accum;
+    }
+
     void RunIteration() override {
         const int resolutionX = static_cast<int>(mScene.mCamera.mResolution.x);
         const int resolutionY = static_cast<int>(mScene.mCamera.mResolution.y);
@@ -140,3 +166,5 @@ public:
 public:
     Rng mRandomGenerator;
 };
+
+
