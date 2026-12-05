@@ -22,8 +22,8 @@ newmtl leftSphere
     illum 5
     # map_Kd scenes/brick_diffuse.png
     # norm scenes/brick_normal.png
-    map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
-
+    #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
+    map_Kd scenes/MAM2014/MAM2014_008.big
 
 
 newmtl rightSphere
@@ -36,8 +36,8 @@ newmtl rightSphere
     illum 7
     #map_Kd scenes/brick_diffuse.png
     #norm scenes/brick_normal.png
-    map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
-
+    #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
+    map_Kd scenes/MAM2014/MAM2014_008.big
 
 newmtl floor
     Ns 10.0000
@@ -48,8 +48,8 @@ newmtl floor
     #Kd 0.7250 0.7100 0.6800
 	Ks 0 0 0
     #Ks 1.0 1.0 1.0
-    map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
-
+    #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
+    map_Kd scenes/MAM2014/MAM2014_008.big
 
 newmtl ceiling
     Ns 10.0000
@@ -68,9 +68,10 @@ newmtl backWall
     Kd 1.0 1.0 1.0
 	Ks 0 0 0
     # Ks 0.5 0.5 0.5
-    map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
+    #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
     #map_Kd scenes/brick_diffuse.png
     #norm scenes/brick_normal.png
+    map_Kd scenes/MAM2014/MAM2014_008.big
 
 
 newmtl rightWall
@@ -80,7 +81,8 @@ newmtl rightWall
     Kd 0.161 0.133 0.42
 	Ks 0 0 0
     #Ks 0.5 0.5 0.5
-    map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
+    #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
+    map_Kd scenes/MAM2014/MAM2014_008.big
 
 newmtl leftWall
 	Ns 10.0000
@@ -90,7 +92,8 @@ newmtl leftWall
     Kd 1.0 1.0 1.0
 	Ks 0 0 0
     # Ks 0.5 0.5 0.5
-    map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
+    #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
+    map_Kd scenes/MAM2014/MAM2014_008.big
 
 
 newmtl light
