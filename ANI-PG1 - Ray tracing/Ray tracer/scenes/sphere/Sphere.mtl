@@ -23,8 +23,8 @@ newmtl leftSphere
     # map_Kd scenes/brick_diffuse.png
     # norm scenes/brick_normal.png
     #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
-    map_Kd scenes/MAM2014/MAM2014_008.big
-
+    map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
+    #map_Kd scenes/BTF/UTIA_BTF_UBO61x60/gridRefl_JiriFilip.big
 
 newmtl rightSphere
     Ka 0.01 0.01 0.01
@@ -37,7 +37,8 @@ newmtl rightSphere
     #map_Kd scenes/brick_diffuse.png
     #norm scenes/brick_normal.png
     #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
-    map_Kd scenes/MAM2014/MAM2014_008.big
+    map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
+    #map_Kd scenes/BTF/UTIA_BTF_UBO61x60/gridRefl_JiriFilip.big
 
 newmtl floor
     Ns 10.0000
@@ -49,7 +50,8 @@ newmtl floor
 	Ks 0 0 0
     #Ks 1.0 1.0 1.0
     #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
-    map_Kd scenes/MAM2014/MAM2014_008.big
+    map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
+    #map_Kd scenes/BTF/UTIA_BTF_UBO61x60/gridRefl_JiriFilip.big
 
 newmtl ceiling
     Ns 10.0000
@@ -71,7 +73,8 @@ newmtl backWall
     #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
     #map_Kd scenes/brick_diffuse.png
     #norm scenes/brick_normal.png
-    map_Kd scenes/MAM2014/MAM2014_008.big
+    map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
+   # map_Kd scenes/BTF/UTIA_BTF_UBO61x60/gridRefl_JiriFilip.big
 
 
 newmtl rightWall
@@ -82,7 +85,8 @@ newmtl rightWall
 	Ks 0 0 0
     #Ks 0.5 0.5 0.5
     #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
-    map_Kd scenes/MAM2014/MAM2014_008.big
+    map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
+    #map_Kd scenes/BTF/UTIA_BTF_UBO61x60/gridRefl_JiriFilip.big
 
 newmtl leftWall
 	Ns 10.0000
@@ -93,7 +97,8 @@ newmtl leftWall
 	Ks 0 0 0
     # Ks 0.5 0.5 0.5
     #map_Kd scenes/UTIA_BRDF_PG14_bin/m002_car_paint01.bin
-    map_Kd scenes/MAM2014/MAM2014_008.big
+    map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
+    #map_Kd scenes/BTF/UTIA_BTF_UBO61x60/gridRefl_JiriFilip.big
 
 
 newmtl light
