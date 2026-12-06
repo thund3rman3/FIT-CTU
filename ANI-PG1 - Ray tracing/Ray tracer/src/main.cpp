@@ -12,13 +12,18 @@
 #include "utils/constants.h"
 
 int main() {
-    loadConfig(CONFIG_PATH);
-    sObjLoader loader;
-    cRenderer rayTracer(loader);
+    try {
+        loadConfig(CONFIG_PATH);
+        sObjLoader loader;
+        cRenderer rayTracer(loader);
 
-    auto start = std::chrono::steady_clock::now();
-    float *image = rayTracer.render();
-    logger.saveToLog(start);
-    
-    writeToPPM(image);
+        auto start = std::chrono::steady_clock::now();
+        float *image = rayTracer.render();
+        logger.saveToLog(start);
+        
+        writeToPPM(image);
+    } catch (const std::exception& e) {
+        std::cerr << "\n[FATAL EXCEPTION] " << e.what() << std::endl;
+        return 1;
+    }
 }

@@ -38,7 +38,7 @@
 #include <string_view>
 #include <vector>
 
-#include "../math/vec3.h"
+#include "../src/math/vec3.h"
 
 class TBIG {
 public:

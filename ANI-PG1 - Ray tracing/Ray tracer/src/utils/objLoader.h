@@ -14,7 +14,6 @@
 
 #include "../../external/tiny_obj_loader.h"
 #include "../scene/material.h"
-#include "../scene/texture.h"
 
 struct sObjLoader {
   std::vector<sTriangle> _sceneTriangles;

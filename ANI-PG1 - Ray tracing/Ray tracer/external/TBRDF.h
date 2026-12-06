@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-#include "../math/vec3.h"
+#include "../src/math/vec3.h"
 
 class BRDF {
 public:

@@ -9,9 +9,8 @@
 #include <memory>
 
 #include "../math/vec3.h"
-#include "TBIG.h"
 #include "btf.h"
-#include "TBRDF.h"
+#include "../../external/TBRDF.h"
 #include "texture.h"
 
 struct sMaterial {

@@ -2,9 +2,10 @@
 
 #include <filesystem>
 #include "../scene/btf.h"
-#include "../scene/TBIG.h"
-#include "../scene/TBRDF.h"
+#include "../../external/TBRDF.h"
+#include "../../external/TBIG.h"
 
+#include "../scene/texture.h"
 
 sObjLoader::sObjLoader() {
   tinyobj::ObjReaderConfig reader_config;
@@ -246,7 +247,7 @@ void sObjLoader::readMaterials(
           if (big.isLoaded()) {
             big.report();
           }
-          return std::make_shared<const cBtf>(std::move(big));
+          return std::make_shared<const cBtf>(std::move(big), "scenes/BTF/cubemaps/081/0256");//
         });
       } else {
         mat._albedoTex = getDataFromCache(albedoCache, path, [&path] {

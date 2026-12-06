@@ -11,7 +11,6 @@
    - linear values interpolation for query incoming and outgoing directions
 ******************************************************************************/
 
-#include "TBRDF.h"
 
 #include <algorithm>
 #include <cmath>
@@ -25,7 +24,7 @@
 #include <string>
 #include <vector>
 
-#include "../math/vec3.h"
+#include "TBRDF.h"
 
 BRDF::BRDF(const std::filesystem::path &filepath) {
   Bd.resize(total_elements);

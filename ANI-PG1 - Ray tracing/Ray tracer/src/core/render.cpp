@@ -1,7 +1,6 @@
 #include "render.h"
 #include "../scene/btf.h"
-#include "../scene/TBIG.h"
-#include "../scene/TBRDF.h"
+#include "../scene/material.h"
 
 float *cRenderer::render() {
   if (cfg.GGX) {
@@ -168,10 +167,12 @@ vec3 cRenderer::castShadowRaysEvalBRDF(const sTriangleLight &litTri,
                         : Phong(n, v, dirNormalizedPL, r_d, hitMat);
     }
 
-    float denom = dstPL * dstPL;
-    float num = std::max(0.0f, dot(n, dirNormalizedPL)) *
-                std::max(0.0f, dot(litTri._faceNormal, -dirNormalizedPL));
-    color = brdfVal * litTri._emission * num / denom;
+    const float cosLight = std::max(0.0f, dot(litTri._faceNormal, -dirNormalizedPL));
+    const float cosSurf  = hasBtf ? 1.0f : std::max(0.0f, dot(n, dirNormalizedPL));
+
+    const float denom = dstPL * dstPL;
+    const float num   = cosSurf * cosLight;
+    color = brdfVal * litTri._emission * (num / denom);
   }
 
   return color;

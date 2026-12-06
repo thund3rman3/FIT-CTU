@@ -14,7 +14,6 @@ colour space   9 ppmm   10 dpi   20 tiles 14 angles ideal  15 angles real  16
 angles device  (4 floats per image) 17 text   18 name   19 xml
 ******************************************************************************/
 
-#include "TBIG.h"
 
 #include <algorithm>
 #include <bit>
@@ -25,6 +24,8 @@ angles device  (4 floats per image) 17 text   18 name   19 xml
 #include <print>
 #include <stdexcept>
 #include <system_error>
+
+#include "TBIG.h"
 
 namespace {
 
