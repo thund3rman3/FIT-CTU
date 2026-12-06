@@ -1,6 +1,5 @@
 #pragma once
 
-#include <vector>
 #include <cmath>
 #include <utility>
 #include "math.hpp"
@@ -88,13 +87,6 @@ inline float getDiffusePdf(const Vec3f& outDir)
     return outDir.z * INV_PI_F;
 }
 
-/**
-     * Returns the probability density corresponding to sampleReflectedDirection,
-     * i.e., what is the probability that calling sampleReflectedDirection would randomly choose the given outgoingDirection
-     * Arguments:
-     *  - incomingDirection = a normalized direction towards the previous (origin) point in the scene
-     *  - outgoingDirection = the randomly sampled (normalized) outgoing direction
-     */
 inline float PdfCos(const Vec3f& inDir, const Vec3f& outDir)
 {
     return outDir.z > 0.0f ? outDir.z * INV_PI_F : 0.0f;
@@ -103,4 +95,17 @@ inline float PdfCos(const Vec3f& inDir, const Vec3f& outDir)
 inline float PdfUniform(const Vec3f& inDir, const Vec3f& outDir)
 {
     return outDir.z > 0.0f ? 0.5f * INV_PI_F : 0.0f;
+}
+
+inline float BalanceHeuristic(float pdfThis, float pdfOther) {
+    const float sum = pdfThis + pdfOther;
+    return sum > 0.0f ? pdfThis / sum : 0.0f;   // ochrana proti 0/0
+}
+
+inline bool RussianRoulette(Vec3f &throughput, Rng& rng) {
+    const float survival = std::min(1.0f, throughput.Max());
+    if (rng.GetFloat() >= survival)
+        return false;
+    throughput /= survival;
+    return true;
 }

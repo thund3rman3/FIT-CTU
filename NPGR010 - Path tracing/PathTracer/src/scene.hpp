@@ -11,6 +11,18 @@
 
 class Scene {
 public:
+    AbstractGeometry *mGeometry;
+    Camera mCamera;
+    std::vector<Material> mMaterials;
+    std::vector<AbstractLight *> mLights;
+    std::map<int, int> mMaterial2Light;
+    BackgroundLight *mBackground;
+
+    std::string mSceneName;
+    std::string mSceneAcronym;
+    // SceneSphere           mSceneSphere;
+
+public:
     Scene()
         : mGeometry(nullptr), mBackground(nullptr) {
     }
@@ -305,44 +317,44 @@ public:
         // Geometry
         if ((aBoxMask & kWalls) == kWalls) {
             name += "walls ";
-            acronym += "w";
+            acronym += 'w';
         }
 
         if ((aBoxMask & kSpheres) == kSpheres) {
             name += "spheres ";
-            acronym += "s";
+            acronym += 's';
         }
 
         if ((aBoxMask & (kWalls | kSpheres)) == 0) {
             name += "empty ";
-            acronym += "e";
+            acronym += 'e';
         }
 
         name += "+ ";
-        acronym += "_";
+        acronym += '_';
 
         // Light sources
         if ((aBoxMask & kLightCeiling) == kLightCeiling) {
             name += "ceiling light ";
-            acronym += "c";
+            acronym += 'c';
         }
 
         if ((aBoxMask & kLightBox) == kLightBox) {
             name += "light box ";
-            acronym += "b";
+            acronym += 'b';
         }
 
         if ((aBoxMask & kLightPoint) == kLightPoint) {
             name += "point light ";
-            acronym += "p";
+            acronym += 'p';
         }
         else if ((aBoxMask & kLightEnv) == kLightEnv) {
             name += "env. light ";
-            acronym += "e";
+            acronym += 'e';
         }
 
         name += "+ ";
-        acronym += "_";
+        acronym += '_';
 
         // Material
         if ((aBoxMask & kSpheresDiffuse) == kSpheresDiffuse) {
@@ -369,16 +381,4 @@ public:
             *oAcronym = acronym;
         return name;
     }
-
-public:
-    AbstractGeometry *mGeometry;
-    Camera mCamera;
-    std::vector<Material> mMaterials;
-    std::vector<AbstractLight *> mLights;
-    std::map<int, int> mMaterial2Light;
-    // SceneSphere           mSceneSphere;
-    BackgroundLight *mBackground;
-
-    std::string mSceneName;
-    std::string mSceneAcronym;
 };

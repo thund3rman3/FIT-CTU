@@ -1,6 +1,5 @@
 #pragma once
 
-#include <vector>
 #include <cmath>
 #include "math.hpp"
 #include "ray.hpp"
@@ -43,7 +42,7 @@ public:
     }
 
     Vec2f IndexToRaster(const int &aPixelIndex) const {
-        const float y = std::floor(aPixelIndex / mResolution.x);
+        const float y = std::floor(static_cast<float>(aPixelIndex) / mResolution.x);
         const float x = static_cast<float>(aPixelIndex) - y * mResolution.x;
         return Vec2f(x, y);
     }

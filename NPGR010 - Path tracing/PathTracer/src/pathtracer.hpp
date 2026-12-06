@@ -1,11 +1,8 @@
 #pragma once
 
-#include <cassert>
 #include <cmath>
-#include <omp.h>
-#include <ostream>
-#include <vector>
-// #include <print>
+#include <optional>
+#include <tuple>
 
 #include "framebuffer.hpp"
 #include "lights.hpp"
@@ -16,155 +13,141 @@
 
 class PathTracer : public AbstractRenderer {
 public:
-    explicit PathTracer(const Scene& aScene, int aSeed = 1234)
-            : AbstractRenderer(aScene), mRandomGenerator(aSeed) {}
-
-    Vec3f EmittedRadiance(const Ray& ray, const std::optional<Intersection>& hit) {
-        if (!hit.has_value()) {
-            const auto* bg = mScene.GetBackground();
-            return bg ? bg->Evaluate(ray.direction) : Vec3f(0.0f);
-        }
-        if (hit->lightID >= 0) {
-            return mScene.GetLightPtr(hit->lightID)->Evaluate(-ray.direction);
-        }
-        return Vec3f(0.0f);
-    }
-
-    Vec3f GetDirectIlluminationLight(const AbstractLight& light, const Vec3f& surfacePoint,
-        const CoordinateFrame& frame, const Material& mat, const Vec3f& incomingDirection) {
-        auto [lightPoint, lightIntensity, pdfB] = light.SamplePointOnLight(surfacePoint, mRandomGenerator);
-
-        Vec3f dirToLight        = lightPoint - surfacePoint;
-        float lightDistance     = sqrt(dirToLight.LenSqr());
-        Vec3f outgoingDirection = dirToLight / lightDistance;
-        Vec3f localOutDirB      = frame.ToLocal(outgoingDirection);
-        float cosThetaB         = localOutDirB.z;
-
-        if (cosThetaB <= 0.0f || lightIntensity.Max() <= 0.0f || pdfB <= 0.0f) {
-            return Vec3f(0.0f);
-        }
-
-        Ray shadowRay(surfacePoint, outgoingDirection, EPSILON_RAY);
-        if (mScene.FindAnyIntersection(shadowRay, lightDistance)) {
-            return Vec3f(0.0f);
-        }
-
-        Vec3f brdf           = mat.EvaluateBRDF(incomingDirection, localOutDirB);
-        float pdfAsIfFromA_B = light.IsPoint() ? 0.0f : mat.EvalPdf(incomingDirection, localOutDirB);
-        float weightMIS_B    = pdfB / (pdfB + pdfAsIfFromA_B);
-
-        return weightMIS_B * lightIntensity * brdf * cosThetaB / pdfB;
-    }
-
-    // brdf sampling
-    Vec3f GetDirectIlluminationBRDF(
-        const Vec3f& surfacePoint, const CoordinateFrame& frame, const Material& mat, const Vec3f& incomingDirection) {
-        const auto [localOutDirA, brdfA, pdfA] = mat.SampleBRDF(incomingDirection, mRandomGenerator);
-
-        float cosThetaA = localOutDirA.z;
-        if (cosThetaA <= 0.0f || brdfA.Max() <= 0.0f || pdfA <= 0.0f) {
-            return Vec3f(0.0f);
-        }
-
-        Vec3f worldOutDir = frame.ToWorld(localOutDirA);
-        Ray shadowRay(surfacePoint, worldOutDir, EPSILON_RAY);
-
-        const auto intersectionShadowRay = mScene.FindClosestIntersection(shadowRay);
-        Vec3f emittedRadiance            = EmittedRadiance(shadowRay, intersectionShadowRay);
-
-        if (emittedRadiance.Max() <= 0.0f) {
-            return Vec3f(0.0f);
-        }
-
-        float pdfAsIfFromB_A(0.0f);
-
-        if (intersectionShadowRay.has_value() && intersectionShadowRay->lightID >= 0) {
-            const Vec3f lightPoint = shadowRay.origin + shadowRay.direction * intersectionShadowRay->distance;
-            int hitLight           = intersectionShadowRay->lightID;
-            pdfAsIfFromB_A         = mScene.GetLightPtr(hitLight)->PDF(surfacePoint, lightPoint);
-        } else if (const auto* bg = mScene.GetBackground()) {
-            pdfAsIfFromB_A = bg->PDF(surfacePoint, surfacePoint);
-        }
-        float weightMIS_A = pdfA / (pdfA + pdfAsIfFromB_A);
-
-        return weightMIS_A * emittedRadiance * brdfA * cosThetaA / pdfA;
-    }
-
-    Vec3f GetDirectIlluminationMIS(const Ray& ray, const Intersection& hit) {
-        const Vec3f surfacePoint = ray.origin + ray.direction * hit.distance;
-        CoordinateFrame frame;
-        frame.SetFromZ(hit.normal);
-        const Vec3f incomingDirection = frame.ToLocal(-ray.direction);
-        const Material& mat           = mScene.GetMaterial(hit.materialID);
-
-        // A: BRDF Sampling
-        Vec3f estimatedRadiance = GetDirectIlluminationBRDF(surfacePoint, frame, mat, incomingDirection);
-
-        // B: Light Sampling
-        for (int i = 0; i < mScene.GetLightCount(); i++) {
-            const AbstractLight* light = mScene.GetLightPtr(i);
-            if (!light) {
-                continue;
-            }
-            estimatedRadiance += GetDirectIlluminationLight(*light, surfacePoint, frame, mat, incomingDirection);
-        }
-        return estimatedRadiance;
-    }
-
-    // radiance incident at “x - surfacePoint” from the direction “omegaInAtX”
-    // (“omegaInAtX” is pointing *away* from “x”)
-    Vec3f estimateLin(const Vec3f& omegaInAtX, const Ray& ray) {
-        Vec3f throughput(1.0f);
-        Vec3f accum(0.0f);
-        Vec3f surfacePoint(0.0f);
-        while (true) // biased - solve only first “maxLength” terms of Neumann series
-        {
-            const auto hit = mScene.FindClosestIntersection(ray);
-            if (!hit.has_value()) // ray leaves the scene – it “hits” the background
-                return accum + throughput * mScene.GetBackground()->Evaluate(-omegaInAtX);
-
-            surfacePoint = ray.origin + ray.direction * hit->distance;
-            omegaOut = -omegaInAtX; // omegaOut at hit.pos
-            if (hit->lightID >= 0) // ray happened to directly hit a light source
-                accum += throughput * getLe(hit.pos, omegaOut); // “pick up” emission
-
-            // now estimate the reflected radiance
-            [omegaIn, pdfIn] = generateRandomDir(hit); // omegaIn at hit.pos
-            throughput *= 1/pdfIn * brdf(hit.pos, omegaIn, omegaOut) * dot(hit.n, omegaIn);
-            hitPoint = hitPos; // “recursion”
-            omegaInAtX = omegaIn; // “recursion”
-        }
-        return accum;
+    explicit PathTracer(const Scene &aScene, int aSeed = 1234)
+        : AbstractRenderer(aScene), mRandomGenerator(aSeed) {
     }
 
     void RunIteration() override {
         const int resolutionX = static_cast<int>(mScene.mCamera.mResolution.x);
         const int resolutionY = static_cast<int>(mScene.mCamera.mResolution.y);
-        Vec3f LoDirect;
 
         for (int pixelID = 0; pixelID < resolutionX * resolutionY; pixelID++) {
             const int x = pixelID % resolutionX;
             const int y = pixelID / resolutionX;
 
-            const Vec2f sample      = Vec2f(static_cast<float>(x), static_cast<float>(y)) + mRandomGenerator.GetVec2f();
-            Ray ray                 = mScene.mCamera.GenerateRay(sample);
-            const auto intersection = mScene.FindClosestIntersection(ray);
-
-            const Vec3f radiance = EmittedRadiance(ray, intersection);
-            if (radiance.Max() > 0.0f) {
-                LoDirect = radiance;
-            } else {
-                LoDirect = GetDirectIlluminationMIS(ray, intersection.value());
-            }
-
-            mFramebuffer.AddColor(sample, LoDirect);
+            const Vec2f sample = Vec2f(static_cast<float>(x), static_cast<float>(y)) + mRandomGenerator.GetVec2f();
+            Ray ray = mScene.mCamera.GenerateRay(sample);
+            Vec3f Lo = TracePath(ray);
+            mFramebuffer.AddColor(sample, Lo);
         }
-
         mIterations++;
     }
 
-public:
+private:
+    Vec3f TracePath(Ray ray) {
+        auto hit = mScene.FindClosestIntersection(ray);
+        if (!hit || hit->lightID >= 0)
+            return EmittedRadiance(ray, hit);
+
+        Vec3f throughput(1.0f);
+        Vec3f accum(0.0f);
+
+        while (true) {
+            ShadingPoint p(ray, hit.value());
+            const Material &mat = mScene.GetMaterial(hit->materialID);
+            // BRDF Sampling
+            BrdfSample b = SampleBRDF(p, mat);
+            // Light Sampling
+            Vec3f estimatedRadiance = MisLightsContribution(p, mat);
+
+            if (b.valid) {
+                Vec3f worldDirectionReflected = p.frame.ToWorld(b.localDirectionReflected);
+                ray = Ray(p.worldPosition, worldDirectionReflected, EPSILON_RAY); // for next iteration
+                hit = mScene.FindClosestIntersection(ray); // for next iteration
+                estimatedRadiance += MisBrdfContribution(b, hit, ray);
+            }
+            accum += throughput * estimatedRadiance;
+            if (!b.valid)
+                break;
+
+            throughput *= b.brdf * b.cosTheta / b.pdf;
+            if (!RussianRoulette(throughput, mRandomGenerator) || !hit.has_value() || hit->lightID >= 0)
+                break;
+        }
+        return accum;
+    }
+
+
+    Vec3f EmittedRadiance(const Ray &ray, const std::optional<Intersection> &hit) const {
+        if (!hit.has_value()) {
+            const auto *bg = mScene.GetBackground();
+            return bg ? bg->Evaluate(ray.direction) : Vec3f(0.0f);
+        }
+        if (hit->lightID >= 0)
+            return mScene.GetLightPtr(hit->lightID)->Evaluate(-ray.direction);
+
+        return Vec3f(0.0f);
+    }
+
+    LightSample SampleLight(const ShadingPoint &p, const AbstractLight &light) {
+        Vec3f pointOnLight(0.0f);
+        LightSample l;
+        std::tie(pointOnLight, l.radiance, l.pdf) = light.SamplePointOnLight(p.worldPosition, mRandomGenerator);
+        Vec3f directionPointToLight = pointOnLight - p.worldPosition;
+        float distance = std::sqrt(directionPointToLight.LenSqr());
+        directionPointToLight = directionPointToLight / distance; // normalization
+        l.localDirectionToLight = p.frame.ToLocal(directionPointToLight);
+        l.cosThetaLight = l.localDirectionToLight.z;
+        if (l.cosThetaLight <= 0.0f || l.radiance.Max() <= 0.0f || l.pdf <= 0.0f)
+            return l;
+
+        Ray shadowRay(p.worldPosition, directionPointToLight, EPSILON_RAY);
+        l.valid = !mScene.FindAnyIntersection(shadowRay, distance);
+        return l;
+    }
+
+    Vec3f MisLightsContribution(const ShadingPoint &p, const Material &mat) {
+        Vec3f emittedRadiance(0.0f);
+        for (int i = 0; i < mScene.GetLightCount(); i++) {
+            const AbstractLight *light = mScene.GetLightPtr(i);
+            if (!light)
+                continue;
+
+            LightSample l = SampleLight(p, *light);
+            if (!l.valid)
+                continue;
+
+            Vec3f brdf = mat.EvaluateBRDF(p.directionFromPoint, l.localDirectionToLight);
+            float pdfAsIfFromBrdf_Light = light->IsPoint()
+                                              ? 0.0f
+                                              : mat.EvalPdf(p.directionFromPoint, l.localDirectionToLight);
+            float weightLight = BalanceHeuristic(l.pdf, pdfAsIfFromBrdf_Light);
+            emittedRadiance += weightLight * l.radiance * brdf * l.cosThetaLight / l.pdf;
+        }
+        return emittedRadiance;
+    }
+
+    BrdfSample SampleBRDF(const ShadingPoint &p, const Material &mat) {
+        BrdfSample b;
+        std::tie(b.localDirectionReflected, b.brdf, b.pdf) = mat.SampleBRDF(p.directionFromPoint, mRandomGenerator);
+        b.cosTheta = b.localDirectionReflected.z;
+        b.valid = b.cosTheta > 0.0f && b.brdf.Max() > 0.0f && b.pdf > 0.0f;
+        return b;
+    }
+
+    float GetLightPdfFromHit(const std::optional<Intersection> &hit, const Ray &ray) const {
+        if (hit.has_value() && hit->lightID >= 0) {
+            const Vec3f lightPoint = ray.origin + ray.direction * hit->distance;
+            int hitLight = hit->lightID;
+            return mScene.GetLightPtr(hitLight)->PDF(ray.origin, lightPoint);
+        }
+        if (!hit.has_value()) {
+            const auto *bg = mScene.GetBackground();
+            return bg ? bg->PDF(ray.origin, ray.origin) : 0.0f;
+        }
+        return 0.0f;
+    }
+
+    Vec3f MisBrdfContribution(const BrdfSample &b, const std::optional<Intersection> &hit, const Ray &ray) const {
+        Vec3f emittedRadiance = EmittedRadiance(ray, hit);
+        if (emittedRadiance.Max() <= 0.0f)
+            return emittedRadiance;
+
+        float pdfAsIfFromLight_Brdf = GetLightPdfFromHit(hit, ray);
+        float weightBrdf = BalanceHeuristic(b.pdf, pdfAsIfFromLight_Brdf);
+        return weightBrdf * emittedRadiance * b.brdf * b.cosTheta / b.pdf;
+    }
+
+private:
     Rng mRandomGenerator;
 };
-
-

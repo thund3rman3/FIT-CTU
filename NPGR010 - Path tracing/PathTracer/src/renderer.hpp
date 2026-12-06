@@ -1,7 +1,5 @@
 #pragma once
 
-#include <vector>
-#include <cmath>
 #include "scene.hpp"
 #include "framebuffer.hpp"
 

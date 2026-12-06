@@ -1,13 +1,6 @@
 #pragma once
 
-#include <vector>
-#include <cmath>
-#include <time.h>
-#include <cstdlib>
 #include "math.hpp"
-#include "ray.hpp"
-#include "geometry.hpp"
-#include "camera.hpp"
 #include "framebuffer.hpp"
 #include "scene.hpp"
 #include "pathtracer.hpp"
@@ -19,7 +12,7 @@
 
 // Renderer configuration, holds algorithm, scene, and all other settings
 struct Config {
-    // Parameters marked with [cmd] can be change from command line
+    // Parameters marked with [cmd] can be changed from command line
     const Scene *mScene; // [cmd] When NULL, renderer will not run
     Framebuffer *mFramebuffer;
     std::string mOutputName; // [cmd]
@@ -66,7 +59,7 @@ inline std::string DefaultFilename(const int sceneID, const Scene &aScene) {
     std::string filename;
 
     filename += std::to_string(sceneID);
-    filename += "_";
+    filename += '_';
 
     // We use scene acronym
     filename += aScene.mSceneAcronym;
@@ -81,15 +74,6 @@ inline std::string DefaultFilename(const int sceneID, const Scene &aScene) {
 template<typename T, size_t N>
 inline int SizeOfArray(const T (&)[N]) {
     return static_cast<int>(N);
-}
-
-inline void PrintRngWarning() {
-#if defined(LEGACY_RNG)
-    printf("The code was not compiled for C++11.\n");
-    printf("It will be using Tiny Encryption Algorithm-based" "random number generator.\n");
-    printf("This is worse than the Mersenne Twister from C++11.\n"); printf("Consider setting up for C++11.\n"); printf(
-        "Visual Studio 2010, and g++ 4.6.3 and later work.\n\n");
-#endif
 }
 
 inline void PrintHelp(const char *argv[]) {

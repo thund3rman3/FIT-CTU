@@ -68,12 +68,11 @@ float render(const Config &aConfig) {
     }
 
     auto startT = std::chrono::high_resolution_clock::now();
-    int iter = 0;
     int globalCounter = 0;
 
     // Rendering loop
 #pragma omp parallel for
-    for (iter = 0; iter < aConfig.mIterations; iter++) {
+    for (int iter = 0; iter < aConfig.mIterations; iter++) {
         int threadId = omp_get_thread_num();
         renderers[threadId]->RunIteration();
 
@@ -99,9 +98,6 @@ float render(const Config &aConfig) {
 // Main
 
 int main(int argc, const char *argv[]) {
-    // Warns when not using C++11 Mersenne Twister
-    PrintRngWarning();
-
     // Setups config based on command line
     Config config;
     ParseCommandline(argc, argv, config);

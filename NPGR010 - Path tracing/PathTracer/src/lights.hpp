@@ -1,10 +1,8 @@
 #pragma once
 
-#include <vector>
 #include <cmath>
 #include <utility>
 #include <tuple>
-#include <stdexcept>
 #include "math.hpp"
 #include "rng.hpp"
 
@@ -64,13 +62,11 @@ public:
         float v = rnd2 * std::sqrt(rnd1);
         Vec3f pointOnLight = p0 + e1 * u + e2 * v;
         // second option is to get pt = p0*u + p1*v + p2*w
-        // w = std::sqrt(rnd1) * (1 - rnd2)
+        //  = std::sqrt(rnd1) * (1 - rnd2)
 
         float pdf = PDF(origin, pointOnLight);
-        Vec3f dirFromLight = origin - pointOnLight;
-        dirFromLight = Normalize(dirFromLight);
-
-        return {pointOnLight, Evaluate(dirFromLight), pdf};
+        Vec3f directionFromLight = Normalize(origin - pointOnLight);
+        return {pointOnLight, Evaluate(directionFromLight), pdf};
     }
 
     float PDF(const Vec3f &origin, const Vec3f &lightPoint) const override {
@@ -111,8 +107,9 @@ public:
     std::tuple<Vec3f, Vec3f, float> SamplePointOnLight(const Vec3f &origin, Rng &rng) const override {
         Vec3f outgoingDirection = mPosition - origin;
         float distanceSquared = outgoingDirection.LenSqr();
+        float pmf = 1.0f;
 
-        return {mPosition, mIntensity / distanceSquared, 1.0f};
+        return {mPosition, mIntensity / distanceSquared, pmf};
     }
 
     float PDF(const Vec3f &origin, const Vec3f &lightPoint) const override {
