@@ -1,0 +1,33 @@
+<!-- Short local smoke test; it is not a Mosaic submission configuration. -->
+<main>
+  <var name="nrun"> 1 </var>
+  <var name="from"> 1 </var>
+  <var name="prefix"> run </var>
+  <section name="run_!0">
+    <var name="nr"> 512 </var>
+    <var name="nc"> 512 </var>
+    <var name="ImgFile"> "data/tm1_1_1.png" </var>
+    <var name="ImgType"> 301 </var>
+    <var name="planes"> 3 </var>
+    <var name="clusters"> 3 </var>
+    <var name="iterations"> 3 </var>
+    <var name="OutFile"> "smoke/seg" </var>
+    <var name="OutType"> 302 </var>
+    <var name="IwBFile"> "smoke/overlay.png" </var>
+    <var name="EdgeFile"> "smoke/edges.png" </var>
+    <section name="features">
+      <var name="sigma"> 1 </var>
+      <var name="win"> 1 </var>
+      <var name="rgb2lab"> 0 </var>
+    </section>
+    <section name="thematic">
+      <var name="sigma"> 1 </var>
+      <var name="win"> 0 </var>
+    </section>
+    <section name="postprocessing">
+      <var name="min_area"> 0 </var>
+      <var name="single"> 0 </var>
+    </section>
+  </section>
+  <section name="run_!1"><include> "run_!0" </include></section>
+</main>

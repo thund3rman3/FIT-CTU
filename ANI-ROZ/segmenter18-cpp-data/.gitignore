@@ -1,0 +1,14 @@
+segmenter
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.log
+results/
+smoke/*.png
+smoke/chooser-test/
+bsds/seg_*.png
+bsds/feat_*.png
+bsds/edge_*.png
+bsds/emb_*.jpg

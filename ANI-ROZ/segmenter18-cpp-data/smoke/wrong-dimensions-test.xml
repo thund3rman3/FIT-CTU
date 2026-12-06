@@ -1,0 +1,11 @@
+<!-- Error-path verification: XML dimensions disagree with the input image. -->
+<main>
+  <var name="nrun">1</var>
+  <var name="from">1</var>
+  <section name="run_!1">
+    <var name="nr">1</var>
+    <var name="nc">1</var>
+    <var name="ImgFile">"../data/tm1_1_1.png"</var>
+    <var name="planes">3</var>
+  </section>
+</main>

@@ -1,0 +1,27 @@
+<!-- Test a configuration located outside the executable's directory. -->
+<main>
+  <var name="nrun">1</var>
+  <var name="from">1</var>
+  <section name="run_!1">
+    <var name="nr">512</var>
+    <var name="nc">512</var>
+    <var name="ImgFile">"../../data/tm1_1_1.png"</var>
+    <var name="planes">3</var>
+    <var name="clusters">3</var>
+    <var name="iterations">1</var>
+    <var name="OutFile">"../../smoke/chooser-test/seg"</var>
+    <section name="features">
+      <var name="sigma">1</var>
+      <var name="win">1</var>
+      <var name="rgb2lab">0</var>
+    </section>
+    <section name="thematic">
+      <var name="sigma">1</var>
+      <var name="win">0</var>
+    </section>
+    <section name="postprocessing">
+      <var name="min_area">0</var>
+      <var name="single">0</var>
+    </section>
+  </section>
+</main>

@@ -1,0 +1,273 @@
+{
+  "package": "segmenter18-cpp-data",
+  "contents": "C++ source, XML configurations, five source mosaics, sixteen source BSDS photographs",
+  "precompiled_executable_included": false,
+  "full_80_image_benchmark_included": false,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 147,
+      "sha256": "b5e78c3ecf4dde429f8bdbbff5160eb6bb76d7355c4cf39001aefd5459998d3f"
+    },
+    {
+      "path": ".vscode/build-msvc.cmd",
+      "bytes": 997,
+      "sha256": "ff4a51056c1baef59c165a55a7fd3e00892166c0e32a0c5eb44d5050d8278162"
+    },
+    {
+      "path": ".vscode/launch.json",
+      "bytes": 457,
+      "sha256": "76039d043edec1f058baf58bfdb8f9df5a6d8ce523415d1ff936f0df9b6bde79"
+    },
+    {
+      "path": ".vscode/settings.json",
+      "bytes": 147,
+      "sha256": "09e27b4bfe5c47dab9477c2b2bce6c15660d27766e8563078769a8173f1a3330"
+    },
+    {
+      "path": ".vscode/tasks.json",
+      "bytes": 1394,
+      "sha256": "5f2de5f2010a5ebd625f798082780bca608767e6e5995d971bdfc51aaf14db42"
+    },
+    {
+      "path": "bsds.xml",
+      "bytes": 6807,
+      "sha256": "81990ab77ba5b19dbc348444fb75f7d68dfd273528453c83f9edc0a96047f812"
+    },
+    {
+      "path": "bsds/100075.jpg",
+      "bytes": 75043,
+      "sha256": "b4b2461595dc3f70270574715acf287dc70027ec9d419a9917ed242036d1b0e5"
+    },
+    {
+      "path": "bsds/103070.jpg",
+      "bytes": 59240,
+      "sha256": "6d1d9e564b5459e969f65470ff03aa3104af779e93c93ca434ad546477e27261"
+    },
+    {
+      "path": "bsds/105019.jpg",
+      "bytes": 63628,
+      "sha256": "57e66c0eecb325b507a022c45fb7f44868dc56aef2d4c36db4abe45d56e443ee"
+    },
+    {
+      "path": "bsds/105025.jpg",
+      "bytes": 79928,
+      "sha256": "6678e84e923e5c1b085afe43ae2fc3735f7f424e02eaefe50a64405f76b9b51b"
+    },
+    {
+      "path": "bsds/106024.jpg",
+      "bytes": 47544,
+      "sha256": "ea31189313c34be7b7a48b7cd776c17f3afb5585de37a6e740a638320fa9847d"
+    },
+    {
+      "path": "bsds/108005.jpg",
+      "bytes": 81296,
+      "sha256": "e0210b50350e928e35f048fe4b8ea54e58200c58ae3bb5ff619b2074b38fac01"
+    },
+    {
+      "path": "bsds/108073.jpg",
+      "bytes": 76435,
+      "sha256": "97d56ee9ea1481464b0e4a486315737771e65542d9fdfe6580cb8f30dcbadf66"
+    },
+    {
+      "path": "bsds/113044.jpg",
+      "bytes": 96952,
+      "sha256": "896df50d4bab6e05655db1b84485ab7463dab7b44b52a87134ca9061e7bd94e6"
+    },
+    {
+      "path": "bsds/12074.jpg",
+      "bytes": 60437,
+      "sha256": "2da4340200aea1bce9a52f3824d50eca50a3dd4a7a923ae3f6de494ae1152ba6"
+    },
+    {
+      "path": "bsds/134008.jpg",
+      "bytes": 61842,
+      "sha256": "27cafae75673a3dddeb065651a4007fc22ab5ad542df556287a051613caf3865"
+    },
+    {
+      "path": "bsds/138078.jpg",
+      "bytes": 41947,
+      "sha256": "d9b2a0300024cb97ef0874e7f9c54f629357cc18429cf1c6f6779c143181a803"
+    },
+    {
+      "path": "bsds/145053.jpg",
+      "bytes": 76211,
+      "sha256": "08385cc993040101a9274df03fe69eb1be0911fee6370675eb9fde79c5c7bd96"
+    },
+    {
+      "path": "bsds/151087.jpg",
+      "bytes": 72005,
+      "sha256": "0ad59de11bcbdf8687e3f706834f5eee3e2ae7040b492e65c4e4e9673edc80b0"
+    },
+    {
+      "path": "bsds/157036.jpg",
+      "bytes": 54760,
+      "sha256": "d6a1bf44c46083630a21aad84b0e38715a4b48330efa2b1e9b5a40c1efd3ff1b"
+    },
+    {
+      "path": "bsds/161062.jpg",
+      "bytes": 50760,
+      "sha256": "54593ca91901025a58ee5c3d0018ba1becc240cc5f5773935cf477455d9b10bf"
+    },
+    {
+      "path": "bsds/169012.jpg",
+      "bytes": 95533,
+      "sha256": "a1580a729655fc9a63ca0d644130e770512e492f2a95d1c0121f4183e42ded50"
+    },
+    {
+      "path": "colour_large.xml",
+      "bytes": 20971,
+      "sha256": "815648516d8aac31f0a93a363d7d497f7065f6dbddb07dbd4a6e0b725e13051c"
+    },
+    {
+      "path": "ConfigurationInput.h",
+      "bytes": 5382,
+      "sha256": "e574ca5b16280f9fcc4b87a7e9c3fff191989aeb8adb64ec1f2d74e18ddaf9ff"
+    },
+    {
+      "path": "data/tm1_1_1.png",
+      "bytes": 401101,
+      "sha256": "077b17b32f1cbe9412c6917e4ce47ec97161518dcd6612ee227983b630846f6f"
+    },
+    {
+      "path": "data/tm2_1_1.png",
+      "bytes": 413329,
+      "sha256": "a48d74526c4ea2e752a7abe3ce48a4327aa1f528d79d651aad99b84a8256954b"
+    },
+    {
+      "path": "data/tm3_1_1.png",
+      "bytes": 432409,
+      "sha256": "3b78fdbc8a0499f70abef165eeb05ee0fbb667626a661d9ed405bb16b8d97c70"
+    },
+    {
+      "path": "data/tm4_1_1.png",
+      "bytes": 504894,
+      "sha256": "ebec7ea9c7a77cb5d38cd303534dbe01b006abff244df49b4fc1c02d99f30db5"
+    },
+    {
+      "path": "data/tm5_1_1.png",
+      "bytes": 516025,
+      "sha256": "2cf1146baf99030ab67d3a6f6f65efdce69bd609b8c616224b58f9f8eb3338d1"
+    },
+    {
+      "path": "main.cpp",
+      "bytes": 4158,
+      "sha256": "93c9e2771bddab6feeee96170ba256f0174f86ce6348c65325fe70a54a9da9ce"
+    },
+    {
+      "path": "Makefile",
+      "bytes": 349,
+      "sha256": "61a0a19f158563b30ed9846936dd5cb5834cdf66fe63039bce5a754aa6e044f6"
+    },
+    {
+      "path": "PORTABLE_README.md",
+      "bytes": 7149,
+      "sha256": "7cd03ac053de8211f96fd318299dc245bc0deadaa59a9746efbb70bd6258b27b"
+    },
+    {
+      "path": "PortableVR.cpp",
+      "bytes": 8968,
+      "sha256": "7f4f3719bc81a241c1a1e2e0fac40f65d4789a49c39dfca52af20da34194b764"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7321,
+      "sha256": "8efe85e86f42a34002d60e032a35e80e199c19f273720494bbc5aa714a596676"
+    },
+    {
+      "path": "readme.txt",
+      "bytes": 879,
+      "sha256": "93306bdd2f07f4baf61ecdc8de1c104b7e840c3b2933ead3ce78973fc16afde6"
+    },
+    {
+      "path": "RuntimeLog.h",
+      "bytes": 1285,
+      "sha256": "1c2797593174f31f80d8d029017f6cb3dd935a4f577d7903f67b5952cae18d0f"
+    },
+    {
+      "path": "segmenter-smoke.xml",
+      "bytes": 1106,
+      "sha256": "778e01a9d1d4fc0957e50af94bafaef1eb6628aee1eae28d691a04d5203bb695"
+    },
+    {
+      "path": "Segmenter.cpp",
+      "bytes": 16539,
+      "sha256": "6bab738778bbc4a004d150d16929210f3f01dd0ee17d63143aa12b4c67163c52"
+    },
+    {
+      "path": "Segmenter.h",
+      "bytes": 1972,
+      "sha256": "2da73ba6b984b0714d658aea0562e963cbc23d828d705f54d4a8eee583f7b16c"
+    },
+    {
+      "path": "segmenter.xml",
+      "bytes": 4194,
+      "sha256": "ec33c393690fbd63b2e66d8c5e40732f396f01a32c40a53bad3574fa83ce7ebc"
+    },
+    {
+      "path": "smoke/missing-input-test.xml",
+      "bytes": 334,
+      "sha256": "2edc2461ffdedecaca786e6eaeb4e59c68601fb3d138a25f9925284bdbc2b8c8"
+    },
+    {
+      "path": "smoke/wrong-dimensions-test.xml",
+      "bytes": 325,
+      "sha256": "bf56c59a89db01f9c401b7bee153d318cd46bdd7efac32f83d89b678e5abecfb"
+    },
+    {
+      "path": "tests/fixtures/config with spaces.xml",
+      "bytes": 822,
+      "sha256": "896aeef3d77ab0c01db683940fd25f8124b438a1dd0d523a725c31bd35f1be4c"
+    },
+    {
+      "path": "tests/check-startup.ps1",
+      "bytes": 7046,
+      "sha256": "39f6e4c9c0e1e06cf81069ece66ea11a91fb14ebbe3fa1ba1a65d5f4f3f46161"
+    },
+    {
+      "path": "third_party/stb/stb_image_write.h",
+      "bytes": 71221,
+      "sha256": "cbd5f0ad7a9cf4468affb36354a1d2338034f2c12473cf1a8e32053cb6914a05"
+    },
+    {
+      "path": "third_party/stb/stb_image.h",
+      "bytes": 283010,
+      "sha256": "594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3"
+    },
+    {
+      "path": "vr/DyXML_wrapper.h",
+      "bytes": 16117,
+      "sha256": "91f6ad7f0599ccfbc59972ad9298234ae16fda042d05e8bf2c513c91142a2b7c"
+    },
+    {
+      "path": "vr/Global.h",
+      "bytes": 746,
+      "sha256": "e50654d7bb57c5619ad6b79d893f4a2af6b3bd7a899c1aa53740ec4672e17d1b"
+    },
+    {
+      "path": "vr/KMeans.h",
+      "bytes": 455,
+      "sha256": "be5cb2b62bd91d9651d6cc626617666be17b7b5914e5628a4d3c51317bc3d801"
+    },
+    {
+      "path": "vr/Maths.h",
+      "bytes": 5121,
+      "sha256": "d71094519ccefa69e550afbe5c93fded0ae142ea8060d5e7b2e371d6ad42ac46"
+    },
+    {
+      "path": "vr/Pres2.h",
+      "bytes": 3562,
+      "sha256": "1f49e345739bf05386f8d4eca85b94f2c9a175db1f5bc7900c6763014d244798"
+    },
+    {
+      "path": "vr/PresInfo.h",
+      "bytes": 2512,
+      "sha256": "e6ddee8290c3e63e746b836c20c92d1d50a3661285a51da1cffd83c5fb3bb5ae"
+    },
+    {
+      "path": "vr/TBAlloc.h",
+      "bytes": 5898,
+      "sha256": "622770a6868cc4d600c07929c8e99f3000314cc49d3fb9ff18288c1171b6fa67"
+    }
+  ]
+}
