@@ -34,3 +34,7 @@
 *.vscode
 /ANI-PIV/**/*__pycache__
 /ANI-PIV/**/*.png
+*.big
+*.bin
+*.pdf
+*.png
