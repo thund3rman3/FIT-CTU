@@ -1,8 +1,8 @@
 {
     "WIDTH": 800,
     "HEIGHT": 800,
-    "scenePath": "scenes/sphere/Sphere.obj",
-    "mtlPath": "scenes/sphere/",
+    "scenePath": "scenes/LONG/long.obj",
+    "mtlPath": "scenes/LONG/",
     "CAMERA": {
         "pos": [0.0, 1.0, 4.42],
         "up":  [0.0, 1.0, 0.0],
@@ -13,5 +13,5 @@
     "LIGHT_SAMPLES": 32,
     "GGX": false, 
     "EXPOSURE": 1.25,
-    "DIST": 6.0
+    "DIST": 20.0
 }

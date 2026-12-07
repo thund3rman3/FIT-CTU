@@ -36,11 +36,11 @@ float *cRenderer::render() {
 
         ++logger._cntPrim;
         vec3 I = traceRay(ray, 0, true);
-
+        // TODO clamp for normal and 61x60 BTFs, gammaclamp for MAM btfs
         uint32_t idx = 3 * (y * cfg.WIDTH + x);
-        _image[idx] = clamp(I.x);
-        _image[idx + 1] = clamp(I.y);
-        _image[idx + 2] = clamp(I.z);
+        _image[idx] = gammaClamp(I.x);
+        _image[idx + 1] = gammaClamp(I.y);
+        _image[idx + 2] = gammaClamp(I.z);
       }
     }
   }
@@ -137,23 +137,23 @@ vec3 cRenderer::castShadowRaysEvalBRDF(const sTriangleLight &litTri,
 
   vec3 color;
   if (!inShadow) {
-    const auto& mat = _loader->_sceneMaterials[hitMat];
+    const auto &mat = _loader->_sceneMaterials[hitMat];
     const bool hasBrdf = mat._brdf && mat._brdf->isLoaded();
-    const bool hasBtf  = static_cast<bool>(mat._btf);
+    const bool hasBtf = static_cast<bool>(mat._btf);
 
     vec3 brdfVal;
 
     if (hasBrdf || hasBtf) {
-        const vec3 t = (tangent - n * dot(n, tangent)).normalize();
-        const vec3 b = cross(n, t).normalize();
+      const vec3 t = (tangent - n * dot(n, tangent)).normalize();
+      const vec3 b = cross(n, t).normalize();
 
-        const vec3 viewLocal  = toLocal(v, t, b, n).normalize();
-        const vec3 lightLocal = toLocal(dirNormalizedPL, t, b, n).normalize();
+      const vec3 viewLocal = toLocal(v, t, b, n).normalize();
+      const vec3 lightLocal = toLocal(dirNormalizedPL, t, b, n).normalize();
 
-        if (hasBrdf)
-            brdfVal = mat._brdf->lookupBrdfVal(lightLocal, viewLocal);      
-        else
-            brdfVal = mat._btf->lookup(uv.x, uv.y, lightLocal, viewLocal); 
+      if (hasBrdf)
+        brdfVal = mat._brdf->lookupBrdfVal(lightLocal, viewLocal);
+      else
+        brdfVal = mat._btf->lookup(uv.x, uv.y, lightLocal, viewLocal);
     } else {
       vec3 r_d = _loader->_sceneMaterials[hitMat]._diffuse;
       std::shared_ptr<const cTexture> albedoTex =
@@ -167,11 +167,13 @@ vec3 cRenderer::castShadowRaysEvalBRDF(const sTriangleLight &litTri,
                         : Phong(n, v, dirNormalizedPL, r_d, hitMat);
     }
 
-    const float cosLight = std::max(0.0f, dot(litTri._faceNormal, -dirNormalizedPL));
-    const float cosSurf  = hasBtf ? 1.0f : std::max(0.0f, dot(n, dirNormalizedPL));
+    const float cosLight =
+        std::max(0.0f, dot(litTri._faceNormal, -dirNormalizedPL));
+    const float cosSurf =
+        hasBtf ? 1.0f : std::max(0.0f, dot(n, dirNormalizedPL));
 
     const float denom = dstPL * dstPL;
-    const float num   = cosSurf * cosLight;
+    const float num = cosSurf * cosLight;
     color = brdfVal * litTri._emission * (num / denom);
   }
 

@@ -1,0 +1,45 @@
+scenes/LONG/; GGX:0 BTF 008
+	 Time: 68085.9 ms.
+	 Scene AABB: Min(-1.02, -0, -5.65687) Max(1, 2, 0.99)
+	 Loaded 30 triangles, 6 materials, 4 light sources.
+	 Ray tracing stats: 
+		 Depth: 8; AL samples: 32
+		 Rays: 1078.77kRays/s; INTERSECTIONS tried: 3136910681
+		 Prim / Refl / Refr / Shad rays: 640000 / 0 / 0 / 72809344
+	 KD-Tree build stats: 
+		 Build time: 0.1181 ms; Number of nodes: 73 (36 internal, 37 leaf) 
+
+scenes/LONG/; GGX:0 BTF grid
+	 Time: 75266.2 ms.
+	 Scene AABB: Min(-1.02, -0, -5.65687) Max(1, 2, 0.99)
+	 Loaded 30 triangles, 6 materials, 4 light sources.
+	 Ray tracing stats: 
+		 Depth: 8; AL samples: 32
+		 Rays: 975.86kRays/s; INTERSECTIONS tried: 3136825061
+		 Prim / Refl / Refr / Shad rays: 640000 / 0 / 0 / 72809344
+	 KD-Tree build stats: 
+		 Build time: 0.1409 ms; Number of nodes: 73 (36 internal, 37 leaf) 
+
+scenes/LONG/; GGX:0 brdf 61-94
+	 Time: 45953.4 ms.
+	 Scene AABB: Min(-1.02, -0, -5.65687) Max(1, 2, 0.99)
+	 Loaded 30 triangles, 6 materials, 4 light sources.
+	 Ray tracing stats: 
+		 Depth: 8; AL samples: 32
+		 Rays: 1598.34kRays/s; INTERSECTIONS tried: 3136917603
+		 Prim / Refl / Refr / Shad rays: 640000 / 0 / 0 / 72809344
+	 KD-Tree build stats: 
+		 Build time: 0.1243 ms; Number of nodes: 73 (36 internal, 37 leaf) 
+		
+scenes/LONG/; GGX:0 texture_norm
+	 Time: 37878.8 ms.
+Mip level: (0.434836, 1.95205) TexScale: (0.441403, 0.49505)
+	 Scene AABB: Min(-1.02, -0, -5.65687) Max(1, 2, 0.99)
+	 Loaded 30 triangles, 6 materials, 4 light sources.
+	 Ray tracing stats: 
+		 Depth: 8; AL samples: 32
+		 Rays: 1939.06kRays/s; INTERSECTIONS tried: 3136879425
+		 Prim / Refl / Refr / Shad rays: 640000 / 0 / 0 / 72809344
+	 KD-Tree build stats: 
+		 Build time: 0.1609 ms; Number of nodes: 73 (36 internal, 37 leaf) 
+		
