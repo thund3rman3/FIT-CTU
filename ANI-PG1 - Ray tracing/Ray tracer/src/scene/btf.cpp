@@ -5,6 +5,7 @@
 #include <format>
 #include <stdexcept>
 
+#include "../utils/utils.h"
 #include "btf.h"
 
 namespace {
@@ -47,6 +48,7 @@ cBtf::cBtf(TBIG &&big, const std::filesystem::path &cubemapDir, float stepPVal,
   this->nc = static_cast<int>(_big.get_width());
   this->planes = static_cast<int>(_big.get_spectra());
   this->r2d = 180.0f / kPi;
+  this->uvScale = 10.0f;
 
   // Pokud .big soubor nemá vyplněné DPI / ppmm, použijí se výchozí hodnoty z
   // Render_BTFuniform
@@ -139,6 +141,9 @@ vec3 cBtf::lookup(float u, float v, const vec3 &lightLocal,
   if (lightLocal.z <= 0.0f || viewLocal.z <= 0.0f) {
     return vec3(0.0f);
   }
+
+  u *= uvScale;
+  v *= uvScale;
 
   const SphericalDir lightSph = cartesianToSpherical(lightLocal);
   const SphericalDir viewSph = cartesianToSpherical(viewLocal);
@@ -276,6 +281,8 @@ vec3 cBtf::lookupCubemapAngles(float u, float v, float theta_i, float phi_i,
   }
 
   attenuateElevations(theta_i, RGB);
+  float scale[3] = {1.0f, 1.0f, 1.0f};
+  XYZ2sRGB(&RGB[0], &RGB[1], &RGB[2], scale, 1.0f);
   return vec3(RGB[0], RGB[1], RGB[2]);
 }
 
@@ -405,5 +412,7 @@ vec3 cBtf::lookupUtiaSightexAngles(float u, float v, float theta_i, float phi_i,
   }
 
   attenuateElevations(theta_i_BKP, RGB);
+  float scale[3] = {1.0f, 1.0f, 1.0f};
+  XYZ2sRGB(&RGB[0], &RGB[1], &RGB[2], scale, 1.0f);
   return vec3(RGB[0], RGB[1], RGB[2]);
 }

@@ -1,6 +1,7 @@
 #include "render.h"
 #include "../scene/btf.h"
 #include "../scene/material.h"
+#include "../utils/utils.h"
 
 float *cRenderer::render() {
   if (cfg.GGX) {
@@ -36,11 +37,11 @@ float *cRenderer::render() {
 
         ++logger._cntPrim;
         vec3 I = traceRay(ray, 0, true);
-        // TODO clamp for normal and 61x60 BTFs, gammaclamp for MAM btfs
+        // clamp for normal and 61x60 BTFs, MAM btfs
         uint32_t idx = 3 * (y * cfg.WIDTH + x);
-        _image[idx] = gammaClamp(I.x);
-        _image[idx + 1] = gammaClamp(I.y);
-        _image[idx + 2] = gammaClamp(I.z);
+        _image[idx] = clamp(I.x);
+        _image[idx + 1] = clamp(I.y);
+        _image[idx + 2] = clamp(I.z);
       }
     }
   }
@@ -105,10 +106,6 @@ vec3 cRenderer::areaLightEvalBRDF(const vec3 &p, const vec3 &n, const vec3 &v,
     res += tmp * litTri._triArea / static_cast<float>(cfg.LIGHT_SAMPLES);
   }
   return res;
-}
-
-vec3 toLocal(const vec3 &w, const vec3 &t, const vec3 &b, const vec3 &n) {
-  return vec3(dot(w, t), dot(w, b), dot(w, n));
 }
 
 vec3 cRenderer::castShadowRaysEvalBRDF(const sTriangleLight &litTri,

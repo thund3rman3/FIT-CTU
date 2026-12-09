@@ -9,10 +9,10 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 1
-map_Kd scenes/brick_diffuse.png
-norm scenes/brick_normal.png
+#map_Kd scenes/brick_diffuse.png
+#norm scenes/brick_normal.png
 #map_Kd scenes/BTF/UTIA_BTF_UBO61x60/gridRefl_JiriFilip.big
-#map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
+map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_013.big
 #map_Kd scenes/UTIA_BRDF_PG14_bin/m061_fabric094.bin
 
 newmtl ceiling
@@ -34,10 +34,10 @@ Ni 1.500000
 d 1.000000
 illum 1
 #map_Kd scenes/BTF/UTIA_BTF_UBO61x60/gridRefl_JiriFilip.big
-#map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
+map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_009.big
 #map_Kd scenes/UTIA_BRDF_PG14_bin/m061_fabric094.bin
-map_Kd scenes/brick_diffuse.png
-norm scenes/brick_normal.png
+#map_Kd scenes/brick_diffuse.png
+#norm scenes/brick_normal.png
 
 newmtl leftWall
 Ns 10.000005
@@ -48,10 +48,10 @@ Ni 1.500000
 d 1.000000
 illum 1
 #map_Kd scenes/BTF/UTIA_BTF_UBO61x60/gridRefl_JiriFilip.big
-#map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
+map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_003.big
 #map_Kd scenes/UTIA_BRDF_PG14_bin/m061_fabric094.bin
-map_Kd scenes/brick_diffuse.png
-norm scenes/brick_normal.png
+#map_Kd scenes/brick_diffuse.png
+#norm scenes/brick_normal.png
 
 newmtl light
 Ns 10.000005
@@ -72,7 +72,7 @@ Ni 1.500000
 d 1.000000
 illum 1
 #map_Kd scenes/BTF/UTIA_BTF_UBO61x60/gridRefl_JiriFilip.big
-#map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
+map_Kd scenes/BTF/Bonn_BTF_MAM2014_UBO81x81/MAM2014_008.big
 #map_Kd scenes/UTIA_BRDF_PG14_bin/m061_fabric094.bin
-map_Kd scenes/brick_diffuse.png
-norm scenes/brick_normal.png
+#map_Kd scenes/brick_diffuse.png
+#norm scenes/brick_normal.png

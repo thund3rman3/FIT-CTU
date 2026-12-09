@@ -95,6 +95,7 @@ private:
   float ppmm = 0.0f;
   float pixSize = 0.0f;
   float r2d = 0.0f;
+  float uvScale = 0.0f; // scale factor for uv coordinates (uv *= uvScale)
 
   // --- Parametry pro Render_BTFubo81 (cubemap) ---
   int nillu = 0; // počet směrů osvětlení (81 / 111 / 151)
