@@ -9,6 +9,9 @@
 #include "vr/Pres2.h"
 #include "vr/TBAlloc.h"
 #include "RuntimeLog.h"
+#ifdef SEGMENTER_USE_CUDA
+#include "vr/KMeansCuda.h"
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -85,7 +88,7 @@ int read_image(int key, const char *filename, std::vector<unsigned char> &pixels
   height = loaded_height;
   channels = loaded_channels;
   segmenter_logging::info("  Loaded: %s (%d x %d pixels, %d channels)\n",
-    std::filesystem::absolute(used_name).u8string().c_str(), width, height, channels);
+    segmenter_port::to_utf8(std::filesystem::absolute(used_name)).c_str(), width, height, channels);
   return IMGIO_OK;
 }
 
@@ -133,18 +136,16 @@ int write_image(int key, const char *filename, const std::vector<unsigned char> 
     return IMGIO_FILE_WRITE_PROBLEM;
   }
   segmenter_logging::info("  Saved: %s (%d x %d pixels, %d channels)\n",
-    std::filesystem::absolute(output).u8string().c_str(), width, height, output_channels);
+    segmenter_port::to_utf8(std::filesystem::absolute(output)).c_str(), width, height, output_channels);
   return IMGIO_OK;
 }
 
 }  // namespace portable_vr
 
 KMeans::KMeans(int clusters, int rows, int columns, int dimensions)
-    : dist(nullptr), changes(nullptr), centers(nullptr), values(nullptr),
+    : centers(nullptr), values(nullptr),
       weights(nullptr), card(nullptr), nk(clusters), nr(rows), nc(columns),
       nm(dimensions), arr(nullptr), ind(nullptr) {
-  vr_alloc(dist, 0, nk - 1, 0, nr - 1, 0, nc - 1);
-  vr_alloc(changes, 0, nk - 1);
   vr_alloc(centers, 0, nk - 1, 0, nm - 1);
   vr_alloc(values, 0, nk - 1, 0, nm - 1);
   vr_alloc(weights, 0, nm - 1);
@@ -154,8 +155,6 @@ KMeans::KMeans(int clusters, int rows, int columns, int dimensions)
 }
 
 KMeans::~KMeans() {
-  vr_free(dist, 0, nk - 1, 0, nr - 1, 0, nc - 1);
-  vr_free(changes, 0, nk - 1);
   vr_free(centers, 0, nk - 1, 0, nm - 1);
   vr_free(values, 0, nk - 1, 0, nm - 1);
   vr_free(weights, 0, nm - 1);
@@ -165,7 +164,8 @@ KMeans::~KMeans() {
 }
 
 int KMeans::initialize(int norm) {
-  if (!arr || nk <= 0 || nr <= 0 || nc <= 0 || nm <= 0) return -1;
+  if (!arr || !centers || !values || !weights || !card || !ind ||
+      nk <= 0 || nr <= 0 || nc <= 0 || nm <= 0) return -1;
   const int total = nr * nc;
 
   for (int j = 0; j < nm; ++j) {
@@ -190,7 +190,6 @@ int KMeans::initialize(int norm) {
     const int row = flat / nc;
     const int column = flat % nc;
     for (int j = 0; j < nm; ++j) centers[k][j] = arr[j][row][column];
-    changes[k] = 0.0f;
     card[k] = 0;
   }
   for (int r = 0; r < nr; ++r)
@@ -199,13 +198,75 @@ int KMeans::initialize(int norm) {
 }
 
 int KMeans::compute(int iterations) {
-  if (!arr || !centers || !ind || nk <= 0 || nr <= 0 || nc <= 0 || nm <= 0) return -1;
+  if (use_gpu) {
+    const int status = compute_gpu(iterations);
+    if (status <= 0) return status;
+    segmenter_logging::info("  GPU K-means unavailable, using the CPU.\n");
+  }
+  return compute_cpu(iterations);
+}
+
+int KMeans::compute_gpu(int iterations) {
+#ifdef SEGMENTER_USE_CUDA
+  if (!arr || !centers || !values || !weights || !card || !ind ||
+      nk <= 0 || nr <= 0 || nc <= 0 || nm <= 0) return -1;
+  const std::size_t pixels = static_cast<std::size_t>(nr) * static_cast<std::size_t>(nc);
+  if (pixels > static_cast<std::size_t>(std::numeric_limits<int>::max())) return 1;
+
+  // The VR arrays are separate allocations per row -> flatten to planar [nm][nr*nc] for the GPU.
+  std::vector<float> planar(pixels * static_cast<std::size_t>(nm));
+  for (int j = 0; j < nm; ++j)
+    for (int r = 0; r < nr; ++r)
+      std::copy(arr[j][r], arr[j][r] + nc,
+                planar.begin() + static_cast<std::ptrdiff_t>(j * pixels + static_cast<std::size_t>(r) * nc));
+
+  std::vector<float> flat_centers(static_cast<std::size_t>(nk) * nm);
+  for (int k = 0; k < nk; ++k)
+    for (int j = 0; j < nm; ++j) flat_centers[static_cast<std::size_t>(k) * nm + j] = centers[k][j];
+
+  std::vector<int> labels(pixels);
+  for (int r = 0; r < nr; ++r)
+    for (int c = 0; c < nc; ++c) labels[static_cast<std::size_t>(r) * nc + c] = ind[r][c];
+  std::vector<int> counts(static_cast<std::size_t>(nk), 0);
+
+  KMeansCudaStats stats;
+  std::string error;
+  const int status = kmeans_cuda(planar.data(), static_cast<int>(pixels), nm, nk, weights,
+                                 flat_centers.data(), labels.data(), counts.data(),
+                                 std::max(1, iterations), stats, error);
+  if (status > 0) {
+    segmenter_logging::info("  CUDA: %s.\n", error.c_str());
+    return 1;
+  }
+  if (status < 0) {
+    segmenter_logging::error("ERROR: GPU K-means failed: %s\n", error.c_str());
+    return -1;
+  }
+
+  for (int k = 0; k < nk; ++k) {
+    card[k] = counts[static_cast<std::size_t>(k)];
+    for (int j = 0; j < nm; ++j) centers[k][j] = flat_centers[static_cast<std::size_t>(k) * nm + j];
+  }
+  for (int r = 0; r < nr; ++r)
+    for (int c = 0; c < nc; ++c) ind[r][c] = labels[static_cast<std::size_t>(r) * nc + c];
+
+  segmenter_logging::info("  K-means (GPU): %d iteration(s), %d assignment(s) changed in the last one, %.2f ms.\n",
+    stats.iterations, stats.last_changed, stats.milliseconds);
+  return 0;
+#else
+  (void)iterations;
+  return 1;  // built without CUDA
+#endif
+}
+
+int KMeans::compute_cpu(int iterations) {
+  if (!arr || !centers || !values || !weights || !card || !ind ||
+      nk <= 0 || nr <= 0 || nc <= 0 || nm <= 0) return -1;
   const int max_iterations = std::max(1, iterations);
 
   for (int iteration = 0; iteration < max_iterations; ++iteration) {
     for (int k = 0; k < nk; ++k) {
       card[k] = 0;
-      changes[k] = 0.0f;
       for (int j = 0; j < nm; ++j) values[k][j] = 0.0f;
     }
 
@@ -220,7 +281,6 @@ int KMeans::compute(int iterations) {
             const float difference = arr[j][r][c] - centers[k][j];
             distance += weights[j] * difference * difference;
           }
-          dist[k][r][c] = distance;
           if (distance < best_distance) {
             best_distance = distance;
             best = k;
@@ -236,11 +296,8 @@ int KMeans::compute(int iterations) {
     for (int k = 0; k < nk; ++k) {
       if (card[k] == 0) continue;
       const float inverse_card = 1.0f / static_cast<float>(card[k]);
-      for (int j = 0; j < nm; ++j) {
-        const float next = values[k][j] * inverse_card;
-        changes[k] += std::fabs(next - centers[k][j]);
-        centers[k][j] = next;
-      }
+      for (int j = 0; j < nm; ++j)
+        centers[k][j] = values[k][j] * inverse_card;
     }
     if (iteration == 0 || (iteration + 1) % 10 == 0 || changed == 0 || iteration + 1 == max_iterations)
       segmenter_logging::info("  K-means iteration %d/%d: %d pixel assignments changed.\n",

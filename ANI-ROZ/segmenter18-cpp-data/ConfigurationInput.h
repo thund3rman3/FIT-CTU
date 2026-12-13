@@ -8,6 +8,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include "Global.h"
 #include "RuntimeLog.h"
 
 #if defined(_WIN32)
@@ -59,7 +60,7 @@ inline bool existing_configuration(const std::filesystem::path &candidate,
   std::error_code error;
   if (!std::filesystem::is_regular_file(candidate, error)) {
     segmenter_logging::error("ERROR: XML file does not exist or is not a regular file: %s\n",
-      candidate.u8string().c_str());
+      segmenter_port::to_utf8(candidate).c_str());
     return false;
   }
   config = std::filesystem::absolute(candidate).lexically_normal();
@@ -97,7 +98,7 @@ inline Selection select_configuration(int argc, char *argv[],
   segmenter_logging::info("\nChoose the dataset XML / Vyberte XML datove sady:\n");
   for (std::size_t index = 0; index < configurations.size(); ++index)
     segmenter_logging::info("  %zu) %s\n", index + 1,
-      configurations[index].filename().u8string().c_str());
+      segmenter_port::to_utf8(configurations[index].filename()).c_str());
   if (configurations.empty())
     segmenter_logging::info("  No XML files in this directory. Enter a path to your configuration.\n");
   segmenter_logging::info("Enter a number or an XML path (spaces allowed); q = quit.\n");
@@ -135,11 +136,11 @@ inline Selection select_configuration(int argc, char *argv[],
       segmenter_logging::error("ERROR: choose one of the listed numbers or enter an XML path.\n");
       continue;
     }
-    if (existing_configuration(std::filesystem::u8path(input), config))
+    if (existing_configuration(segmenter_port::from_utf8(input), config))
       return Selection::selected;
   }
 }
 
 }  // namespace segmenter_startup
 
-#endif
+#endif // SEGMENTER_CONFIGURATION_INPUT_H

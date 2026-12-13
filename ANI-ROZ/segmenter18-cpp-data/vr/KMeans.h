@@ -5,10 +5,8 @@
 
 class KMeans {
  public:
-  float ***dist;
-  float *changes;
-  float **centers;
-  float **values;
+  float **centers;   // [nk][nm]
+  float **values;    // per-cluster sums [nk][nm]
   float *weights;
   int *card;
 
@@ -19,8 +17,12 @@ class KMeans {
   KMeans(int nk, int nr, int nc, int nm);
   ~KMeans();
 
+  bool use_gpu = true;     // use CUDA when the build has it and a device exists; otherwise CPU
+
   int initialize(int norm);
-  int compute(int np);
+  int compute(int np);     // dispatcher: GPU if possible, else CPU
+  int compute_cpu(int np);
+  int compute_gpu(int np); // 0 = OK, 1 = GPU unavailable (CPU fallback), -1 = error
 };
 
 #endif  // SEGMENTER_PORT_KMEANS_H

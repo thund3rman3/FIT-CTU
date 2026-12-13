@@ -66,64 +66,6 @@ Pět ukázkových mozaik ani BSDS nenahrazují 80obrázkový benchmark. Historic
 a v pokynech Mosaic. Tento ZIP je balík kódů a vstupních dat, ne ZIP výsledků
 pro odevzdání na Mosaic.
 
-## English
-
-This NI-ROZ / ANI-ROZ package contains C++ source code, XML configurations,
-five texture mosaics and 16 BSDS photographs. It replaces the old precompiled
-VR library with source code. No executable is included; a C++17 compiler is required.
-
-### Windows and Visual Studio Code
-
-1. Extract the whole ZIP and open the `segmenter18-cpp-data` folder in VS Code.
-2. Install Microsoft's **C/C++ extension** and **Visual Studio 2022** or
-   **Build Tools** with **Desktop development with C++**. VS Code alone is not
-   a compiler. The supplied build script locates the installed tools automatically.
-3. Select **Run C++ segmenter (choose XML)** under Run and Debug and press **F5**.
-   The program builds and lists XML configurations in the **Terminal**.
-4. At `XML>`, enter a menu number or a filename such as `bsds.xml`, then press
-   Enter. Use the Terminal, not the Debug Console, for input.
-
-### Linux / MinGW
-
-Run `make` and then `./segmenter` from the package directory. On Windows with
-MSVC, `.vscode\build-msvc.cmd` builds the program; `.\segmenter.exe` runs it.
-
-### Dataset selection and outputs
-
-| XML | Input dataset | Outputs |
-| --- | --- | --- |
-| `segmenter-smoke.xml` | One mosaic; a quick startup check | `smoke/seg.png`, `smoke/overlay.png`, `smoke/edges.png` |
-| `segmenter.xml` | All five included mosaics | `results/` |
-| `bsds.xml` | All 16 included photographs | `bsds/seg_*.png`, `bsds/emb_*.jpg`, `bsds/edge_*.png` |
-| `colour_large.xml` | The full 80-mosaic benchmark; its data are not included | `results/` |
-
-For another dataset, enter the path to its XML. Relative image and output paths
-are resolved from that XML's directory. Invalid choices ask again; `q` cancels.
-You can also pass the XML directly, e.g. `./segmenter bsds.xml` or
-`.\segmenter.exe bsds.xml`, to skip the question.
-
-The Terminal shows image loading, processing stages and saved files. These
-messages also remain in `segmenter-run.log` in the launch directory. `SUCCESS`
-means all configured images were processed and saved, not that the segmentation
-is accurate. Read/write errors stop the run.
-
-The `seg*.png` files store raw class numbers and can look almost black in an
-ordinary image viewer. Inspect the border overlays instead: `smoke/overlay.png`,
-`bsds/emb_*.jpg` or `results/emb*.png`, depending on your configuration.
-
-### Student work
-
-The intentionally simple feature calculation is `Segmenter::features()` in
-`Segmenter.cpp`. Improve it, or implement the prepared `MySegmenter::features()`
-override in `main.cpp` after uncommenting its declaration and body. XML and file
-handling are separate from the feature calculation.
-
-Mosaic submission requires the full matching benchmark dataset and its parameters.
-The five sample mosaics and BSDS photographs are not the 80-image benchmark.
-The preserved historical `readme.txt` includes the full-data link; check the
-[tutorial page](https://courses.fit.cvut.cz/NI-ROZ/tutorials/02/index.html)
-and Mosaic instructions for the applicable submission procedure. This download
-contains code and input data, not a Mosaic submission archive.
 
 ## Provenance and checks / Původ a kontroly
 
