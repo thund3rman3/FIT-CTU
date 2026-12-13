@@ -72,6 +72,7 @@ int gaussian_blur(float sigma, int d, int nr, int nc, int np, float ***in,
 // Auxiliary buffer functions
 static void push(int &head, int &tail, int size, int *br, int *bc, int r,
                  int c) {
+    (void)head;
     if (tail >= size) {
         segmenter_logging::error("ERROR: regbuf overflow! (%d,%d)\n", r, c);
         return;
@@ -82,6 +83,7 @@ static void push(int &head, int &tail, int size, int *br, int *bc, int r,
 }
 static int pop(int &head, int &tail, int size, int *br, int *bc, int &r,
                int &c) {
+    (void)size;
     if (tail <= head)
         return -1;
     r = br[head];
@@ -231,20 +233,21 @@ int image_borders(int nr, int nc, int nimg, int **final, int **out, float level,
                 (c < nc - 1 && final[r][c + 1] != k)) {
 
                 for (l = 0; l < nimg; l++)
-                    arr[l][r][c] =
-                        (int)((1 - fabs(level)) * img[l][r][c] +
-                              256 * ((level < 0) ? ((k) ? -level / 2 : -level)
-                                                 : 0));
+                    arr[l][r][c] = static_cast<float>(
+                        static_cast<int>((1 - fabs(level)) * img[l][r][c] +
+                                         256 * ((level < 0) ? ((k) ? -level / 2 : -level)
+                                                            : 0)));
                 for (l = 0; l < nimg; l++)
                     if (arr[l][r][c] > nlev)
-                        nlev = (int)arr[l][r][c];
+                        nlev = static_cast<int>(arr[l][r][c]);
                 out[r][c] = (k) ? 255 : 1;
 
             } else {
                 out[r][c] = 0;
                 for (l = 0; l < nimg; l++)
-                    arr[l][r][c] = (int)((1 - fabs(level)) * img[l][r][c] +
-                                         256 * ((level < 0) ? 0 : level));
+                    arr[l][r][c] = static_cast<float>(
+                        static_cast<int>((1 - fabs(level)) * img[l][r][c] +
+                                         256 * ((level < 0) ? 0 : level)));
             }
         }
 

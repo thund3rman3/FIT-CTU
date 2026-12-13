@@ -1,5 +1,8 @@
 /* Source replacement for the VR functions used by the CVUT segmenter. */
 
+#if defined(_MSC_VER) && !defined(_CRT_SECURE_NO_WARNINGS)
+#define _CRT_SECURE_NO_WARNINGS
+#endif
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "third_party/stb/stb_image.h"
