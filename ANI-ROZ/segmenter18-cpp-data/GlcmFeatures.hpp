@@ -13,18 +13,23 @@ enum class ColorSpace { RGB, LAB, YCBCR };
 enum class QuantizationType { UNIFORM, GLOBAL_EQUAL_PROB };
 
 struct GlcmConfig {
-    float spatialWeight = 0.35f; // Add feature weight for spatial coordinates
-                                 // (x, y) (0.0 = disabled)
+    float spatialWeight = 0.75f; // Add feature weight for spatial coordinates
+                                // (x, y) (0.0 = disabled)
 
-    int Ng = 64; // Number of gray levels: 8, 16, 32,64,128,256
-    int windowSize =
-        21;           // Size of the moving window (odd numbers: 17, 21, 25, 31)
+    int Ng = 64;         // Number of gray levels: 8, 16, 32,64,128,256
+    int windowSize = 21; // Size of the moving window
+    // WS -> (odd numbers: 5,9,13,17, 21, 25,
+    // 31,35,39,43,47,51,55,59,63,67,71,75,79,83,87,91,95)
     int stride = 2;   // Step of moving window for next feature extraction (1 =
                       // dense, 2 = half, 4 = quarter)
     int distance = 1; // Distance d in GLCM (1 or 2)
     int smoothRadius = 3; // Radius of majority filter (0 = off)
+    int illum_radius = static_cast<int>(
+        windowSize *
+        1.5f); // Radius for local illumination normalization (0 = off)
     ColorSpace colorSpace = ColorSpace::LAB; // RGB, LAB, or YCBCR
-    QuantizationType quantType = QuantizationType::GLOBAL_EQUAL_PROB;
+    QuantizationType quantType =
+        QuantizationType::GLOBAL_EQUAL_PROB; // UNIFORM or GLOBAL_EQUAL_PROB
 
     // Haralicks features (each adds mean + range across 4 directions)
     bool useF1_ASM = true;         // Homogeneity / energy
@@ -59,6 +64,10 @@ class GlcmFeatureExtractor {
         const int stride = std::max(1, cfg_.stride);
 
         convert_color_space(img);
+        if (cfg_.illum_radius > 0)
+            normalize_illumination_log(img, cfg_.illum_radius);
+        // normalize_illumination(img, cfg_.illum_radius);
+
         const std::vector<int> qLuma = quantize_luma(img);
 
         FeatureGrid grid;
@@ -110,6 +119,100 @@ class GlcmFeatureExtractor {
                                      static_cast<float>(b), L, a, b_ch);
                     px = {L * 2.55f, a + 128.0f, b_ch + 128.0f};
                 }
+            }
+        }
+    }
+
+    // Changes the illumination of the image to have a local mean of 128 in a
+    // window of given radius.
+    void normalize_illumination_log(ImageFloatRGB &img, int radius) const {
+        const int W = img.width;
+        const int H = img.height;
+        std::vector<float> logL(W * H, 0.0f);
+
+        // 1. Ln(L + 1) for each pixel (to avoid log(0))
+#pragma omp parallel for schedule(static)
+        for (int y = 0; y < H; ++y) {
+            for (int x = 0; x < W; ++x) {
+                const auto &px = img.data[y][x];
+                const float luma =
+                    (cfg_.colorSpace == ColorSpace::RGB)
+                        ? (0.299f * px[0] + 0.587f * px[1] + 0.114f * px[2])
+                        : px[0];
+                logL[y * W + x] = std::log(std::max(0.0f, luma) + 1.0f);
+            }
+        }
+
+        // 2. Subtract local mean of ln(L + 1) from each pixel and scale to [0,
+        // 255]
+#pragma omp parallel for schedule(static)
+        for (int y = 0; y < H; ++y) {
+            const int y0 = std::max(0, y - radius);
+            const int y1 = std::min(H - 1, y + radius);
+            for (int x = 0; x < W; ++x) {
+                const int x0 = std::max(0, x - radius);
+                const int x1 = std::min(W - 1, x + radius);
+
+                float sum = 0.0f;
+                int cnt = 0;
+                for (int ny = y0; ny <= y1; ny += 2) {
+                    for (int nx = x0; nx <= x1; nx += 2) {
+                        sum += logL[ny * W + nx];
+                        cnt++;
+                    }
+                }
+
+                const float localMean = sum / std::max(1, cnt);
+                const float diff = logL[y * W + x] - localMean;
+                const float normLuma =
+                    std::clamp(128.0f + diff * 128.0f, 0.0f, 255.0f);
+
+                if (cfg_.colorSpace == ColorSpace::RGB) {
+                    // Remap RGB channels to maintain the same luma after
+                    // normalization
+                    const auto &px = img.data[y][x];
+                    const float oldLuma =
+                        0.299f * px[0] + 0.587f * px[1] + 0.114f * px[2];
+                    const float scale =
+                        (oldLuma > 1e-3f) ? (normLuma / oldLuma) : 1.0f;
+                    img.data[y][x] = {std::clamp(px[0] * scale, 0.0f, 255.0f),
+                                      std::clamp(px[1] * scale, 0.0f, 255.0f),
+                                      std::clamp(px[2] * scale, 0.0f, 255.0f)};
+                } else {
+                    // For LAB or YCBCR, just set the first channel (luma) to
+                    // the normalized value
+                    img.data[y][x][0] = normLuma;
+                }
+            }
+        }
+    }
+
+    static void normalize_illumination(ImageFloatRGB &img, int radius = 16) {
+        const int W = img.width;
+        const int H = img.height;
+        std::vector<float> origL(W * H);
+        for (int y = 0; y < H; ++y)
+            for (int x = 0; x < W; ++x)
+                origL[y * W + x] = img.data[y][x][0];
+
+#pragma omp parallel for schedule(static)
+        for (int y = 0; y < H; ++y) {
+            const int y0 = std::max(0, y - radius);
+            const int y1 = std::min(H - 1, y + radius);
+            for (int x = 0; x < W; ++x) {
+                const int x0 = std::max(0, x - radius);
+                const int x1 = std::min(W - 1, x + radius);
+                float sum = 0.0f;
+                int cnt = 0;
+                for (int ny = y0; ny <= y1; ny += 2) {
+                    for (int nx = x0; nx <= x1; nx += 2) {
+                        sum += origL[ny * W + nx];
+                        cnt++;
+                    }
+                }
+                const float localMean = sum / std::max(1, cnt);
+                img.data[y][x][0] = std::clamp(
+                    origL[y * W + x] - localMean + 128.0f, 0.0f, 255.0f);
             }
         }
     }
