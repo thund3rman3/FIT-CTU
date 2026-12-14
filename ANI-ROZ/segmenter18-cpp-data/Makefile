@@ -3,7 +3,7 @@
 #   make CUDA=1       build with the CUDA K-means (needs nvcc; CUDA_HOME, CUDA_ARCH are overridable)
 
 CXX ?= g++
-CXXFLAGS ?= -std=c++23 -O2 -Wall -Wextra -pedantic
+CXXFLAGS ?= -std=c++23 -O2 -fopenmp -Wall -Wextra -pedantic
 
 NVCC ?= nvcc
 CUDA_HOME ?= /usr/local/cuda

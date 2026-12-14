@@ -14,8 +14,8 @@
 template <typename T> inline int jacobi(T **a, int n, T d[], T **v, int *nrot) {
     if (!a || !d || !v || n < 1)
         return -1;
-    std::vector<T> b(static_cast<std::size_t>(n + 1));
-    std::vector<T> z(static_cast<std::size_t>(n + 1));
+    std::vector<T> b(n + 1);
+    std::vector<T> z(n + 1);
 
     for (int ip = 1; ip <= n; ++ip) {
         for (int iq = 1; iq <= n; ++iq)
@@ -124,10 +124,8 @@ inline float srgb_to_linear(float value) {
                                : std::pow((value + 0.055f) / 1.055f, 2.4f);
 }
 
-/* In-place RGB -> CIE Lab conversion used by the optional feature path. */
-inline int imgRGB2Lab(float ***img, int nr, int nc, int actualPlane = 0) {
-    if (!img || nr <= 0 || nc <= 0 || actualPlane < 0)
-        return -1;
+inline void rgb_to_lab_pixel(float r, float g, float b, float &L, float &a,
+                              float &b_out) {
     const float epsilon = 216.0f / 24389.0f;
     const float kappa = 24389.0f / 27.0f;
     const float xn = 0.95047f;
@@ -138,28 +136,38 @@ inline int imgRGB2Lab(float ***img, int nr, int nc, int actualPlane = 0) {
         return (t > epsilon) ? std::cbrt(t) : (kappa * t + 16.0f) / 116.0f;
     };
 
+    const float red = srgb_to_linear(r);
+    const float green = srgb_to_linear(g);
+    const float blue = srgb_to_linear(b);
+
+    const float x =
+        (0.4124564f * red + 0.3575761f * green + 0.1804375f * blue) / xn;
+    const float y =
+        (0.2126729f * red + 0.7151522f * green + 0.0721750f * blue) / yn;
+    const float z =
+        (0.0193339f * red + 0.1191920f * green + 0.9503041f * blue) / zn;
+    const float fx = lab_f(x);
+    const float fy = lab_f(y);
+    const float fz = lab_f(z);
+
+    L = 116.0f * fy - 16.0f;
+    a = 500.0f * (fx - fy);
+    b_out = 200.0f * (fy - fz);
+}
+
+/* In-place RGB -> CIE Lab conversion used by the optional feature path. */
+inline int imgRGB2Lab(float ***img, int nr, int nc, int actualPlane = 0) {
+    if (!img || nr <= 0 || nc <= 0 || actualPlane < 0)
+        return -1;
+
     for (int r = 0; r < nr; ++r) {
         for (int c = 0; c < nc; ++c) {
-            const float red = srgb_to_linear(img[actualPlane][r][c]);
-            const float green = srgb_to_linear(img[actualPlane + 1][r][c]);
-            const float blue = srgb_to_linear(img[actualPlane + 2][r][c]);
-
-            const float x =
-                (0.4124564f * red + 0.3575761f * green + 0.1804375f * blue) /
-                xn;
-            const float y =
-                (0.2126729f * red + 0.7151522f * green + 0.0721750f * blue) /
-                yn;
-            const float z =
-                (0.0193339f * red + 0.1191920f * green + 0.9503041f * blue) /
-                zn;
-            const float fx = lab_f(x);
-            const float fy = lab_f(y);
-            const float fz = lab_f(z);
-
-            img[actualPlane][r][c] = 116.0f * fy - 16.0f;
-            img[actualPlane + 1][r][c] = 500.0f * (fx - fy);
-            img[actualPlane + 2][r][c] = 200.0f * (fy - fz);
+            float L = 0.0f, a = 0.0f, b = 0.0f;
+            rgb_to_lab_pixel(img[actualPlane][r][c], img[actualPlane + 1][r][c],
+                             img[actualPlane + 2][r][c], L, a, b);
+            img[actualPlane][r][c] = L;
+            img[actualPlane + 1][r][c] = a;
+            img[actualPlane + 2][r][c] = b;
         }
     }
     return 0;

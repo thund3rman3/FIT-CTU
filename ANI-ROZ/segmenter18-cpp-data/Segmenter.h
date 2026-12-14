@@ -5,35 +5,21 @@
 #define SEGMENTER_H
 
 #include "DyXML_wrapper.h"
-
-// Computes gaussian blur
-int gaussian_blur(float sigma, int d, int nr, int nc, int np, float ***in,
-                  float ***out);
-
-// Finds disjoint regions and discards small of them
-int distinct_regions(int nr, int nc, int **in, int **out, int min_area,
-                     int single, int w4, int w8);
-
-// Computes image borders and optionally saves input image with embedded borders
-int image_borders(int nr, int nc, int nimg, int **final, int **out, float level,
-                  float ***img, int key, const char *filename);
+#include "SegmenterUtils.hpp"
 
 class Segmenter {
 
   protected:
-    int nr, nc; // size rows, columns of the image
-
-    int nimg;     // number of input image planes
-    float ***img; // input image data  [0..nimg-1][0..nr-1][0..nc-1]
-
-    int nfeat;     // feature vector length
-    float ***feat; // feature values  [0..nfeat-1][0..nr-1][0..nc-1]
-
-    int nclust;     // number of clusters
+    float ***img;   // input image data  [0..nimg-1][0..nr-1][0..nc-1]
+    float ***feat;  // feature values  [0..nfeat-1][0..nr-1][0..nc-1]
     float ***probs; // probabilistic maps (can be 0/1)
                     // [0..nclust-1][0..nr-1][0..nc-1]
+    int **final;    // final segmentation - index map  [0..nr-1][0..nc-1]
 
-    int **final; // final segmentation - index map  [0..nr-1][0..nc-1]
+    int nr, nc; // size rows, columns of the image
+    int nimg;   // number of input image planes
+    int nfeat;  // feature vector length
+    int nclust; // number of clusters
 
   public:
     // Constructor - initializes variables

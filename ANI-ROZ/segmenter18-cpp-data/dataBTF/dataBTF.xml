@@ -1,0 +1,462 @@
+<main>
+  <var name="Label">"Benchmark dataset - BTF wood [exp.] [normal]"</var>
+  <var name="NumOfSets">10</var>
+  <section name="Set_1">
+    <var name="Masks">1</var>
+    <var name="TMsPerMask">1</var>
+    <var name="TexSet">"BTF wood"</var>
+    <var name="Note">"#3"</var>
+    <section name="Mask_1">
+      <var name="File">"mask1_1.png"</var>
+      <var name="Segments">3</var>
+      <var name="Seed">11</var>
+      <var name="PointsX[3]">662.000000 641.000000 553.000000</var>
+      <var name="PointsY[3]">801.000000 864.000000 224.000000</var>
+      <var name="Rows">1024</var>
+      <var name="Columns">1024</var>
+      <var name="Type">2</var>
+    </section>
+    <section name="GTMap_1">
+      <var name="File">"gt1_1.png"</var>
+      <var name="MaskRef">"Mask_1"</var>
+    </section>
+    <section name="TMMap_1_1">
+      <var name="File">"tm1_1_1.png"</var>
+      <var name="BW">0</var>
+      <var name="Key">0</var>
+      <var name="NN">0</var>
+      <var name="GTMapRef">"GTMap_1"</var>
+      <var name="SegmFile">"seg1_1_1.png"</var>
+      <var name="Seed">11</var>
+      <var name="Textures[3]">56 45 62</var>
+    </section>
+  </section>
+  <section name="Set_2">
+    <var name="Masks">1</var>
+    <var name="TMsPerMask">1</var>
+    <var name="TexSet">"BTF wood"</var>
+    <var name="Note">"#4"</var>
+    <section name="Mask_1">
+      <var name="File">"mask2_1.png"</var>
+      <var name="Segments">4</var>
+      <var name="Seed">21</var>
+      <var name="PointsX[4]">464.000000 647.000000 811.000000 631.000000</var>
+      <var name="PointsY[4]">484.000000 862.000000 726.000000 564.000000</var>
+      <var name="Rows">1024</var>
+      <var name="Columns">1024</var>
+      <var name="Type">2</var>
+    </section>
+    <section name="GTMap_1">
+      <var name="File">"gt2_1.png"</var>
+      <var name="MaskRef">"Mask_1"</var>
+    </section>
+    <section name="TMMap_1_1">
+      <var name="File">"tm2_1_1.png"</var>
+      <var name="BW">0</var>
+      <var name="Key">0</var>
+      <var name="NN">0</var>
+      <var name="GTMapRef">"GTMap_1"</var>
+      <var name="SegmFile">"seg2_1_1.png"</var>
+      <var name="Seed">21</var>
+      <var name="Textures[4]">30 28 62 43</var>
+    </section>
+  </section>
+  <section name="Set_3">
+    <var name="Masks">1</var>
+    <var name="TMsPerMask">1</var>
+    <var name="TexSet">"BTF wood"</var>
+    <var name="Note">"#5"</var>
+    <section name="Mask_1">
+      <var name="File">"mask3_1.png"</var>
+      <var name="Segments">5</var>
+      <var name="Seed">31</var>
+      <var name="PointsX[5]">735.000000 483.000000 586.000000 664.000000 425.000000</var>
+      <var name="PointsY[5]">443.000000 196.000000 757.000000 508.000000 241.000000</var>
+      <var name="Rows">1024</var>
+      <var name="Columns">1024</var>
+      <var name="Type">2</var>
+    </section>
+    <section name="GTMap_1">
+      <var name="File">"gt3_1.png"</var>
+      <var name="MaskRef">"Mask_1"</var>
+    </section>
+    <section name="TMMap_1_1">
+      <var name="File">"tm3_1_1.png"</var>
+      <var name="BW">0</var>
+      <var name="Key">0</var>
+      <var name="NN">0</var>
+      <var name="GTMapRef">"GTMap_1"</var>
+      <var name="SegmFile">"seg3_1_1.png"</var>
+      <var name="Seed">31</var>
+      <var name="Textures[5]">26 51 5 30 53</var>
+    </section>
+  </section>
+  <section name="Set_4">
+    <var name="Masks">1</var>
+    <var name="TMsPerMask">1</var>
+    <var name="TexSet">"BTF wood"</var>
+    <var name="Note">"#6"</var>
+    <section name="Mask_1">
+      <var name="File">"mask4_1.png"</var>
+      <var name="Segments">6</var>
+      <var name="Seed">41</var>
+      <var name="PointsX[6]">496.000000 345.000000 771.000000 428.000000 279.000000 607.000000</var>
+      <var name="PointsY[6]">250.000000 805.000000 731.000000 398.000000 373.000000 457.000000</var>
+      <var name="Rows">1024</var>
+      <var name="Columns">1024</var>
+      <var name="Type">2</var>
+    </section>
+    <section name="GTMap_1">
+      <var name="File">"gt4_1.png"</var>
+      <var name="MaskRef">"Mask_1"</var>
+    </section>
+    <section name="TMMap_1_1">
+      <var name="File">"tm4_1_1.png"</var>
+      <var name="BW">0</var>
+      <var name="Key">0</var>
+      <var name="NN">0</var>
+      <var name="GTMapRef">"GTMap_1"</var>
+      <var name="SegmFile">"seg4_1_1.png"</var>
+      <var name="Seed">41</var>
+      <var name="Textures[6]">10 31 57 18 51 54</var>
+    </section>
+  </section>
+  <section name="Set_5">
+    <var name="Masks">1</var>
+    <var name="TMsPerMask">1</var>
+    <var name="TexSet">"BTF wood"</var>
+    <var name="Note">"#7"</var>
+    <section name="Mask_1">
+      <var name="File">"mask5_1.png"</var>
+      <var name="Segments">7</var>
+      <var name="Seed">51</var>
+      <var name="PointsX[7]">543.000000 565.000000 152.000000 873.000000 555.000000 311.000000 189.000000</var>
+      <var name="PointsY[7]">501.000000 466.000000 516.000000 349.000000 832.000000 181.000000 439.000000</var>
+      <var name="Rows">1024</var>
+      <var name="Columns">1024</var>
+      <var name="Type">2</var>
+    </section>
+    <section name="GTMap_1">
+      <var name="File">"gt5_1.png"</var>
+      <var name="MaskRef">"Mask_1"</var>
+    </section>
+    <section name="TMMap_1_1">
+      <var name="File">"tm5_1_1.png"</var>
+      <var name="BW">0</var>
+      <var name="Key">0</var>
+      <var name="NN">0</var>
+      <var name="GTMapRef">"GTMap_1"</var>
+      <var name="SegmFile">"seg5_1_1.png"</var>
+      <var name="Seed">51</var>
+      <var name="Textures[7]">31 35 28 37 32 2 18</var>
+    </section>
+  </section>
+  <section name="Set_6">
+    <var name="Masks">1</var>
+    <var name="TMsPerMask">1</var>
+    <var name="TexSet">"BTF wood"</var>
+    <var name="Note">"#8"</var>
+    <section name="Mask_1">
+      <var name="File">"mask6_1.png"</var>
+      <var name="Segments">8</var>
+      <var name="Seed">61</var>
+      <var name="PointsX[8]">774.000000 585.000000 185.000000 778.000000 740.000000 746.000000 831.000000 475.000000</var>
+      <var name="PointsY[8]">730.000000 156.000000 364.000000 156.000000 277.000000 186.000000 258.000000 694.000000</var>
+      <var name="Rows">1024</var>
+      <var name="Columns">1024</var>
+      <var name="Type">2</var>
+    </section>
+    <section name="GTMap_1">
+      <var name="File">"gt6_1.png"</var>
+      <var name="MaskRef">"Mask_1"</var>
+    </section>
+    <section name="TMMap_1_1">
+      <var name="File">"tm6_1_1.png"</var>
+      <var name="BW">0</var>
+      <var name="Key">0</var>
+      <var name="NN">0</var>
+      <var name="GTMapRef">"GTMap_1"</var>
+      <var name="SegmFile">"seg6_1_1.png"</var>
+      <var name="Seed">61</var>
+      <var name="Textures[8]">50 54 2 38 20 4 3 55</var>
+    </section>
+  </section>
+  <section name="Set_7">
+    <var name="Masks">1</var>
+    <var name="TMsPerMask">1</var>
+    <var name="TexSet">"BTF wood"</var>
+    <var name="Note">"#9"</var>
+    <section name="Mask_1">
+      <var name="File">"mask7_1.png"</var>
+      <var name="Segments">9</var>
+      <var name="Seed">71</var>
+      <var name="PointsX[9]">351.000000 628.000000 559.000000 194.000000 156.000000 457.000000 446.000000 188.000000 640.000000</var>
+      <var name="PointsY[9]">155.000000 708.000000 664.000000 575.000000 593.000000 801.000000 347.000000 298.000000 286.000000</var>
+      <var name="Rows">1024</var>
+      <var name="Columns">1024</var>
+      <var name="Type">2</var>
+    </section>
+    <section name="GTMap_1">
+      <var name="File">"gt7_1.png"</var>
+      <var name="MaskRef">"Mask_1"</var>
+    </section>
+    <section name="TMMap_1_1">
+      <var name="File">"tm7_1_1.png"</var>
+      <var name="BW">0</var>
+      <var name="Key">0</var>
+      <var name="NN">0</var>
+      <var name="GTMapRef">"GTMap_1"</var>
+      <var name="SegmFile">"seg7_1_1.png"</var>
+      <var name="Seed">71</var>
+      <var name="Textures[9]">2 18 49 42 45 36 37 5 39</var>
+    </section>
+  </section>
+  <section name="Set_8">
+    <var name="Masks">1</var>
+    <var name="TMsPerMask">1</var>
+    <var name="TexSet">"BTF wood"</var>
+    <var name="Note">"#10"</var>
+    <section name="Mask_1">
+      <var name="File">"mask8_1.png"</var>
+      <var name="Segments">10</var>
+      <var name="Seed">81</var>
+      <var name="PointsX[10]">742.000000 252.000000 793.000000 639.000000 740.000000 631.000000 626.000000 682.000000 251.000000 550.000000</var>
+      <var name="PointsY[10]">887.000000 156.000000 273.000000 203.000000 828.000000 769.000000 291.000000 440.000000 274.000000 490.000000</var>
+      <var name="Rows">1024</var>
+      <var name="Columns">1024</var>
+      <var name="Type">2</var>
+    </section>
+    <section name="GTMap_1">
+      <var name="File">"gt8_1.png"</var>
+      <var name="MaskRef">"Mask_1"</var>
+    </section>
+    <section name="TMMap_1_1">
+      <var name="File">"tm8_1_1.png"</var>
+      <var name="BW">0</var>
+      <var name="Key">0</var>
+      <var name="NN">0</var>
+      <var name="GTMapRef">"GTMap_1"</var>
+      <var name="SegmFile">"seg8_1_1.png"</var>
+      <var name="Seed">81</var>
+      <var name="Textures[10]">64 51 2 10 12 56 6 43 59 52</var>
+    </section>
+  </section>
+  <section name="Set_9">
+    <var name="Masks">1</var>
+    <var name="TMsPerMask">1</var>
+    <var name="TexSet">"BTF wood"</var>
+    <var name="Note">"#11"</var>
+    <section name="Mask_1">
+      <var name="File">"mask9_1.png"</var>
+      <var name="Segments">11</var>
+      <var name="Seed">91</var>
+      <var name="PointsX[11]">421.000000 408.000000 444.000000 159.000000 734.000000 437.000000 385.000000 695.000000 401.000000 274.000000 467.000000</var>
+      <var name="PointsY[11]">192.000000 344.000000 326.000000 622.000000 315.000000 857.000000 320.000000 827.000000 851.000000 353.000000 249.000000</var>
+      <var name="Rows">1024</var>
+      <var name="Columns">1024</var>
+      <var name="Type">2</var>
+    </section>
+    <section name="GTMap_1">
+      <var name="File">"gt9_1.png"</var>
+      <var name="MaskRef">"Mask_1"</var>
+    </section>
+    <section name="TMMap_1_1">
+      <var name="File">"tm9_1_1.png"</var>
+      <var name="BW">0</var>
+      <var name="Key">0</var>
+      <var name="NN">0</var>
+      <var name="GTMapRef">"GTMap_1"</var>
+      <var name="SegmFile">"seg9_1_1.png"</var>
+      <var name="Seed">91</var>
+      <var name="Textures[11]">5 24 18 23 16 26 41 2 15 51 61</var>
+    </section>
+  </section>
+  <section name="Set_10">
+    <var name="Masks">1</var>
+    <var name="TMsPerMask">1</var>
+    <var name="TexSet">"BTF wood"</var>
+    <var name="Note">"#12"</var>
+    <section name="Mask_1">
+      <var name="File">"mask10_1.png"</var>
+      <var name="Segments">12</var>
+      <var name="Seed">101</var>
+      <var name="PointsX[12]">710.000000 682.000000 486.000000 870.000000 473.000000 783.000000 221.000000 531.000000 762.000000 447.000000 267.000000 167.000000</var>
+      <var name="PointsY[12]">163.000000 512.000000 834.000000 636.000000 738.000000 414.000000 812.000000 561.000000 560.000000 574.000000 694.000000 144.000000</var>
+      <var name="Rows">1024</var>
+      <var name="Columns">1024</var>
+      <var name="Type">2</var>
+    </section>
+    <section name="GTMap_1">
+      <var name="File">"gt10_1.png"</var>
+      <var name="MaskRef">"Mask_1"</var>
+    </section>
+    <section name="TMMap_1_1">
+      <var name="File">"tm10_1_1.png"</var>
+      <var name="BW">0</var>
+      <var name="Key">0</var>
+      <var name="NN">0</var>
+      <var name="GTMapRef">"GTMap_1"</var>
+      <var name="SegmFile">"seg10_1_1.png"</var>
+      <var name="Seed">101</var>
+      <var name="Textures[12]">3 49 32 46 59 30 43 62 51 29 24 55</var>
+    </section>
+  </section>
+  <section name="params">
+    <var name="nset">10</var>
+    <var name="bid">19</var>
+    <var name="k">1</var>
+    <var name="cl">0</var>
+    <var name="nt">-1</var>
+    <var name="ndl">0</var>
+    <section name="set_!1">
+      <var name="nr">1024</var>
+      <var name="nc">1024</var>
+      <var name="num">3</var>
+      <var name="type">2</var>
+      <var name="tex">22</var>
+      <var name="bw">0</var>
+      <var name="seed">11</var>
+      <var name="seed2">11</var>
+      <var name="key">0</var>
+      <var name="nn">0</var>
+      <var name="n">1</var>
+      <var name="m">1</var>
+      <var name="note">"#3"</var>
+    </section>
+    <section name="set_!2">
+      <var name="nr">1024</var>
+      <var name="nc">1024</var>
+      <var name="num">4</var>
+      <var name="type">2</var>
+      <var name="tex">22</var>
+      <var name="bw">0</var>
+      <var name="seed">21</var>
+      <var name="seed2">21</var>
+      <var name="key">0</var>
+      <var name="nn">0</var>
+      <var name="n">1</var>
+      <var name="m">1</var>
+      <var name="note">"#4"</var>
+    </section>
+    <section name="set_!3">
+      <var name="nr">1024</var>
+      <var name="nc">1024</var>
+      <var name="num">5</var>
+      <var name="type">2</var>
+      <var name="tex">22</var>
+      <var name="bw">0</var>
+      <var name="seed">31</var>
+      <var name="seed2">31</var>
+      <var name="key">0</var>
+      <var name="nn">0</var>
+      <var name="n">1</var>
+      <var name="m">1</var>
+      <var name="note">"#5"</var>
+    </section>
+    <section name="set_!4">
+      <var name="nr">1024</var>
+      <var name="nc">1024</var>
+      <var name="num">6</var>
+      <var name="type">2</var>
+      <var name="tex">22</var>
+      <var name="bw">0</var>
+      <var name="seed">41</var>
+      <var name="seed2">41</var>
+      <var name="key">0</var>
+      <var name="nn">0</var>
+      <var name="n">1</var>
+      <var name="m">1</var>
+      <var name="note">"#6"</var>
+    </section>
+    <section name="set_!5">
+      <var name="nr">1024</var>
+      <var name="nc">1024</var>
+      <var name="num">7</var>
+      <var name="type">2</var>
+      <var name="tex">22</var>
+      <var name="bw">0</var>
+      <var name="seed">51</var>
+      <var name="seed2">51</var>
+      <var name="key">0</var>
+      <var name="nn">0</var>
+      <var name="n">1</var>
+      <var name="m">1</var>
+      <var name="note">"#7"</var>
+    </section>
+    <section name="set_!6">
+      <var name="nr">1024</var>
+      <var name="nc">1024</var>
+      <var name="num">8</var>
+      <var name="type">2</var>
+      <var name="tex">22</var>
+      <var name="bw">0</var>
+      <var name="seed">61</var>
+      <var name="seed2">61</var>
+      <var name="key">0</var>
+      <var name="nn">0</var>
+      <var name="n">1</var>
+      <var name="m">1</var>
+      <var name="note">"#8"</var>
+    </section>
+    <section name="set_!7">
+      <var name="nr">1024</var>
+      <var name="nc">1024</var>
+      <var name="num">9</var>
+      <var name="type">2</var>
+      <var name="tex">22</var>
+      <var name="bw">0</var>
+      <var name="seed">71</var>
+      <var name="seed2">71</var>
+      <var name="key">0</var>
+      <var name="nn">0</var>
+      <var name="n">1</var>
+      <var name="m">1</var>
+      <var name="note">"#9"</var>
+    </section>
+    <section name="set_!8">
+      <var name="nr">1024</var>
+      <var name="nc">1024</var>
+      <var name="num">10</var>
+      <var name="type">2</var>
+      <var name="tex">22</var>
+      <var name="bw">0</var>
+      <var name="seed">81</var>
+      <var name="seed2">81</var>
+      <var name="key">0</var>
+      <var name="nn">0</var>
+      <var name="n">1</var>
+      <var name="m">1</var>
+      <var name="note">"#10"</var>
+    </section>
+    <section name="set_!9">
+      <var name="nr">1024</var>
+      <var name="nc">1024</var>
+      <var name="num">11</var>
+      <var name="type">2</var>
+      <var name="tex">22</var>
+      <var name="bw">0</var>
+      <var name="seed">91</var>
+      <var name="seed2">91</var>
+      <var name="key">0</var>
+      <var name="nn">0</var>
+      <var name="n">1</var>
+      <var name="m">1</var>
+      <var name="note">"#11"</var>
+    </section>
+    <section name="set_!10">
+      <var name="nr">1024</var>
+      <var name="nc">1024</var>
+      <var name="num">12</var>
+      <var name="type">2</var>
+      <var name="tex">22</var>
+      <var name="bw">0</var>
+      <var name="seed">101</var>
+      <var name="seed2">101</var>
+      <var name="key">0</var>
+      <var name="nn">0</var>
+      <var name="n">1</var>
+      <var name="m">1</var>
+      <var name="note">"#12"</var>
+    </section>
+  </section>
+</main>

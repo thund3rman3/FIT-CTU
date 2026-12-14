@@ -23,7 +23,7 @@ inline void write(FILE *stream, const char *format, va_list arguments) {
   const int size = std::vsnprintf(nullptr, 0, format, copy);
   va_end(copy);
   if (size < 0) return;
-  std::vector<char> text(static_cast<std::size_t>(size) + 1);
+  std::vector<char> text(size + 1);
   std::vsnprintf(text.data(), text.size(), format, arguments);
   std::fputs(text.data(), stream);
   std::fflush(stream);

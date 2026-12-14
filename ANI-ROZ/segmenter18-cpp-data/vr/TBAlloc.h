@@ -20,7 +20,7 @@ template <typename T> inline T *allocate_1(int low, int high) {
     if (count <= 0)
         return nullptr;
     const int prefix = (low > 0) ? low : 0;
-    T *base = new T[static_cast<std::size_t>(count + prefix)]();
+    T *base = new T[count + prefix]();
     return (low < 0) ? base - low : base;
 }
 
@@ -33,7 +33,7 @@ template <typename T> inline T **allocate_rows(int low, int high) {
     if (count <= 0)
         return nullptr;
     const int prefix = (low > 0) ? low : 0;
-    T **base = new T *[static_cast<std::size_t>(count + prefix)]();
+    T **base = new T *[count + prefix]();
     return (low < 0) ? base - low : base;
 }
 
@@ -46,7 +46,7 @@ template <typename T> inline T ***allocate_planes(int low, int high) {
     if (count <= 0)
         return nullptr;
     const int prefix = (low > 0) ? low : 0;
-    T ***base = new T **[static_cast<std::size_t>(count + prefix)]();
+    T ***base = new T **[count + prefix]();
     return (low < 0) ? base - low : base;
 }
 

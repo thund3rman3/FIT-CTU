@@ -59,5 +59,5 @@ if defined CUDA_PATH if exist "%CUDA_PATH%\lib\x64\cudart_static.lib" (
 )
 
 :build
-cl /nologo %SEGMENTER_STD% /EHsc /MD /Zi /Od /W4 %SEGMENTER_CUDA_DEFS% /I"vr" /I"third_party\stb" main.cpp Segmenter.cpp PortableVR.cpp %SEGMENTER_CUDA_OBJ% /Fe:segmenter.exe /link /DEBUG %SEGMENTER_CUDA_LINK%
+cl /nologo %SEGMENTER_STD% /EHsc /MD /Zi /Od /openmp /W4 %SEGMENTER_CUDA_DEFS% /I"vr" /I"third_party\stb" main.cpp Segmenter.cpp PortableVR.cpp %SEGMENTER_CUDA_OBJ% /Fe:segmenter.exe /link /DEBUG %SEGMENTER_CUDA_LINK%
 exit /b %errorlevel%
